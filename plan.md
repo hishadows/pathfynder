@@ -142,3 +142,4 @@ One task per session. Status: todo / done / parked.
 - 2026-10-07 — Passenger hub Fog & Apricot trial undone at Pranay's request (revert of PR #128); `passenger.html` is back to the previous design.
 - 2026-10-07 — Passenger page: bottom bar is now Invite a friend + Contact driver (opens WhatsApp, always shown; greyed if no number); Cancel my seat moved into the Driver's details card in a muted style; driver row raised on its own background; round WhatsApp icon removed from the driver row (Call icon kept). Request view untouched.
 - 2026-12-08 — Dashboard counts restored via dashboard_data (no anon table access). Open: check live /dashboard.
+- 2026-12-08 — dashboard.html removed; HQ is the only admin page. Open: live check of /admin after deploy.

@@ -10,7 +10,7 @@ The dispatch app (app.pathfynder.ca) and the Telegram mini app (pathfynder-form)
 - `design/` — mockups (reference only)
 - `plan.md` — backlog + session notes
 - `pathfynder-changelog.md` — changelog
-- Also present: `notifications.html`, `manifest.webmanifest`, `sw.js`, `js/pf-notify-v*.js`, `icons/`, `api/` (Vercel functions: `r.js`, `manifest.js`), `build.sh`, `pathfynder-hq/` (separate React admin app), `dashboard.html`.
+- Also present: `notifications.html`, `manifest.webmanifest`, `sw.js`, `js/pf-notify-v*.js`, `icons/`, `api/` (Vercel functions: `r.js`, `manifest.js`), `build.sh`, `pathfynder-hq/` (separate React admin app).
 - `build.sh` copies root files into `public/` by explicit name — a new root HTML/JS file must be added there to be deployed.
 
 ## Supabase
