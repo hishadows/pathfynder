@@ -1,4 +1,5 @@
 import type { DashboardData } from '../lib/api'
+import LoadError from './LoadError'
 
 function timeAgo(iso: string | null) {
   if (!iso) return '—'
@@ -57,9 +58,11 @@ const StatusPill = ({ s }: { s: string }) => (
   <span className={`pill border ${statusCls(s)}`}>{s}</span>
 )
 
-export default function AdminTables({ d, loading }: { d: DashboardData | null; loading: boolean }) {
+export default function AdminTables({ d, loading, onRetry }: { d: DashboardData | null; loading: boolean; onRetry: () => void }) {
   if (!d) {
-    return <div className="card p-6 text-xs text-txt-muted text-center">{loading ? 'Loading…' : 'Could not load admin data.'}</div>
+    return loading
+      ? <div className="card p-6 text-xs text-txt-muted text-center">Loading…</div>
+      : <LoadError onRetry={onRetry} className="card p-3" />
   }
   return (
     <div className="flex flex-col gap-4">
