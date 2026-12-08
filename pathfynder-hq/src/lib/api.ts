@@ -43,7 +43,7 @@ function getPass(): string | null {
 
 /** Gated RPC failed the server-side passphrase check: drop the stored pass and send the user back to the gate. */
 function handleUnauthorized(error: { message?: string }) {
-  if (error?.message?.includes('unauthorized')) {
+  if (/unauthorized|forbidden/i.test(error?.message ?? '')) {
     try { sessionStorage.removeItem('hq_pass') } catch { /* ignore */ }
     window.dispatchEvent(new Event('hq-unauthorized'))
   }
@@ -148,4 +148,63 @@ export async function fetchPowerUsers(
     top_pickup: d.top_pickup,
     top_dropoff: d.top_dropoff,
   }))
+}
+
+// ── dashboard_data (passphrase-checked; phones already masked server-side) ──
+export interface DashRide {
+  driver_name: string | null
+  ride_status: string | null
+  pickup_label: string | null
+  dropoff_label: string | null
+  departure_time: string | null
+  dates: string | null
+  available_seats: number | null
+  platform: string | null
+}
+export interface DashBooking {
+  passenger_name_web: string | null
+  passenger_name: string | null
+  pickup_label: string | null
+  dropoff_label: string | null
+  status: string | null
+}
+export interface DashTgUser {
+  name: string | null
+  telegram_username: string | null
+  whatsapp_masked: string | null
+  created_at: string | null
+}
+export interface DashCounts { total: number; week: number; geo: number; passengers: number; drivers: number }
+export interface DashboardData {
+  rides: DashRide[]
+  bookings: DashBooking[]
+  tg_users: DashTgUser[]
+  counts: DashCounts | null
+}
+
+export async function fetchDashboardData(): Promise<DashboardData> {
+  const { data, error } = await supabase.rpc('dashboard_data', { p_pass: getPass() })
+  if (error) { handleUnauthorized(error); throw error }
+  const d = (data ?? {}) as any
+  return {
+    rides: d.rides ?? [],
+    bookings: d.bookings ?? [],
+    tg_users: d.tg_users ?? [],
+    counts: d.counts ?? null,
+  }
+}
+
+export interface DemandSignals {
+  unique_passengers: number
+  urgent_count: number
+  urgent_pct: number
+  airport_count: number
+  daily_count: number
+}
+
+export async function fetchDemandSignals(): Promise<DemandSignals | null> {
+  const { data, error } = await supabase.rpc('get_demand_signals')
+  if (error) throw error
+  const r = Array.isArray(data) ? data[0] : data
+  return r ? (r as DemandSignals) : null
 }
