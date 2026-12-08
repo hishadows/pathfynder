@@ -141,3 +141,4 @@ One task per session. Status: todo / done / parked.
 - 2026-10-06 — SEO head fixes: titles/descriptions/canonicals on index + explore (head only), index JSON-LD, new robots.txt + sitemap.xml (build.sh copies them). Open: submit sitemap in Google Search Console; confirm www is the primary domain on Vercel.
 - 2026-10-07 — Passenger hub Fog & Apricot trial undone at Pranay's request (revert of PR #128); `passenger.html` is back to the previous design.
 - 2026-10-07 — Passenger page: bottom bar is now Invite a friend + Contact driver (opens WhatsApp, always shown; greyed if no number); Cancel my seat moved into the Driver's details card in a muted style; driver row raised on its own background; round WhatsApp icon removed from the driver row (Call icon kept). Request view untouched.
+- 2026-12-08 — Dashboard counts restored via dashboard_data (no anon table access). Open: check live /dashboard.

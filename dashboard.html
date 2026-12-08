@@ -631,58 +631,6 @@ function buildGroups(data) {
 async function fetchLive() {
   if (!db) return Promise.resolve();
 
-  var today    = new Date();
-  var todayStr = today.toISOString().slice(0, 10);
-  var sevenAgo = new Date(today.getTime() - 7 * 864e5).toISOString().slice(0, 10);
-
-  // ── KPIs: COUNT only (no rows fetched, fast) ──
-  try {
-    var results = await Promise.all([
-      db.from('extracted_data_01').select('id', {count:'exact', head:true}),
-      db.from('extracted_data_01').select('id', {count:'exact', head:true}).gte('"pick up date"', sevenAgo).lte('"pick up date"', todayStr),
-      db.from('extracted_data_01').select('id', {count:'exact', head:true}).not('pickup_lat', 'is', null),
-      db.from('extracted_data_01').select('id', {count:'exact', head:true}).eq('"Type"', 'Passenger'),
-      db.from('extracted_data_01').select('id', {count:'exact', head:true}).eq('"Type"', 'Driver')
-    ]);
-    var r_total = results[0], r_7d = results[1], r_geo = results[2], r_pax = results[3], r_drv = results[4];
-
-    if (r_total.count != null) document.getElementById('k-total').textContent = fmt(r_total.count);
-    if (r_7d.count != null) {
-      document.getElementById('k-7d').textContent = fmt(r_7d.count);
-      var sub = document.getElementById('k-7d').closest('.kpi-card').querySelector('.kpi-sub');
-      if (sub) sub.textContent = '~' + Math.round(r_7d.count / 7) + ' / day avg';
-    }
-    if (r_geo.count != null) document.getElementById('k-geo').textContent = fmt(r_geo.count);
-
-    // Type split chart with live counts
-    if (r_pax.count != null && r_drv.count != null) {
-      buildType([
-        {label:'Passenger', val: r_pax.count, color:'rgba(79,142,247,.75)'},
-        {label:'Driver',    val: r_drv.count, color:'rgba(34,197,94,.75)'}
-      ]);
-    }
-  } catch(e){ console.warn('kpis:', e); }
-
-  // ── Activity chart: 14 parallel COUNT queries (one per day, no limit issues) ──
-  try {
-    var dayQueries = [];
-    for (var i = 13; i >= 0; i--) {
-      (function(offset) {
-        var dt      = new Date(today.getTime() - offset * 864e5);
-        var dateStr = dt.toISOString().slice(0, 10);
-        var lbl     = dt.toLocaleDateString('en-CA', {month:'short', day:'numeric'});
-        dayQueries.push(
-          db.from('extracted_data_01')
-            .select('id', {count:'exact', head:true})
-            .eq('"pick up date"', dateStr)
-            .then(function(r) { return {d: lbl, n: r.count || 0}; })
-        );
-      })(i);
-    }
-    var days = await Promise.all(dayQueries);
-    buildActivity(days);
-  } catch(e){ console.warn('activity chart:', e); }
-
   // ── Rides (small table, fetch all) ──
   var dd = null;
   try {
@@ -691,6 +639,27 @@ async function fetchLive() {
     dd = ddr.data;
   } catch(e){ console.warn('dashboard_data:', e); }
   dd = dd || {};
+
+  // ── KPIs + type split + 14-day chart: server-side counts from dashboard_data ──
+  try {
+    var c = dd.counts;
+    if (c) {
+      document.getElementById('k-total').textContent = fmt(c.total);
+      document.getElementById('k-7d').textContent = fmt(c.week);
+      var sub = document.getElementById('k-7d').closest('.kpi-card').querySelector('.kpi-sub');
+      if (sub) sub.textContent = '~' + Math.round(c.week / 7) + ' / day avg';
+      document.getElementById('k-geo').textContent = fmt(c.geo);
+      buildType([
+        {label:'Passenger', val: c.passengers, color:'rgba(79,142,247,.75)'},
+        {label:'Driver',    val: c.drivers,    color:'rgba(34,197,94,.75)'}
+      ]);
+    }
+    if (dd.daily && dd.daily.length) {
+      buildActivity(dd.daily.map(function(x) {
+        return {d: new Date(x.day + 'T12:00:00').toLocaleDateString('en-CA', {month:'short', day:'numeric'}), n: x.n || 0};
+      }));
+    }
+  } catch(e){ console.warn('counts:', e); }
 
   try {
     var r = {data: dd.rides};
