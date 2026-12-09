@@ -1,4 +1,5 @@
 import type { DemandSignals as Sig } from '../lib/api'
+import LoadError from './LoadError'
 
 function Card({ label, value, sub, color }: { label: string; value: string; sub: string; color: string }) {
   return (
@@ -12,8 +13,9 @@ function Card({ label, value, sub, color }: { label: string; value: string; sub:
 }
 
 /** All-time demand signals (not date-filtered). */
-export default function DemandSignals({ sig, geo }: { sig: Sig | null; geo: number | null }) {
+export default function DemandSignals({ sig, geo, error, onRetry }: { sig: Sig | null; geo: number | null; error?: boolean; onRetry: () => void }) {
   const n = (v: number | null | undefined) => (v == null ? '—' : Number(v).toLocaleString('en-CA'))
+  if (error) return <LoadError onRetry={onRetry} className="card" />
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <Card label="Urgent requests" value={n(sig?.urgent_count)} sub={`${sig?.urgent_pct ?? '—'}% of all requests`} color="#f59e0b" />

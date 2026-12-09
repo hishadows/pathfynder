@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend,
 } from 'recharts'
 import { fetchDailySeries, fetchCorridors, fetchGroups, type DayPoint } from '../lib/api'
 import type { Range } from './DateFilter'
+import LoadError from './LoadError'
 
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -27,13 +28,25 @@ export default function Insights({ range }: { range: Range }) {
   const [corridors, setCorridors] = useState<any[]>([])
   const [groups, setGroups] = useState<any[]>([])
 
-  useEffect(() => {
-    let alive = true
-    fetchDailySeries(range.start, range.end).then((d) => alive && setDaily(d)).catch(() => {})
-    fetchCorridors(8).then((d) => alive && setCorridors(d)).catch(() => {})
-    fetchGroups(8).then((d) => alive && setGroups(d)).catch(() => {})
-    return () => { alive = false }
+  const [dailyErr, setDailyErr] = useState(false)
+  const [corErr, setCorErr] = useState(false)
+  const [grpErr, setGrpErr] = useState(false)
+
+  const loadDaily = useCallback(() => {
+    setDailyErr(false)
+    fetchDailySeries(range.start, range.end).then(setDaily).catch(() => setDailyErr(true))
   }, [range.start, range.end])
+  const loadCor = useCallback(() => {
+    setCorErr(false)
+    fetchCorridors(8).then(setCorridors).catch(() => setCorErr(true))
+  }, [])
+  const loadGrp = useCallback(() => {
+    setGrpErr(false)
+    fetchGroups(8).then(setGroups).catch(() => setGrpErr(true))
+  }, [])
+
+  useEffect(() => { loadDaily() }, [loadDaily])
+  useEffect(() => { loadCor(); loadGrp() }, [loadCor, loadGrp])
 
   const maxCorridor = Math.max(1, ...corridors.map((c) => c.n))
   const maxGroup = Math.max(1, ...groups.map((g) => g.n))
@@ -43,6 +56,7 @@ export default function Insights({ range }: { range: Range }) {
     <div className="flex flex-col gap-5">
       <Section label="Message volume — Toronto days">
         <div className="card p-4">
+          {dailyErr && <LoadError onRetry={loadDaily} />}
           <div className="h-[220px]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={daily} margin={{ top: 6, right: 10, left: -18, bottom: 0 }}>
@@ -74,7 +88,7 @@ export default function Insights({ range }: { range: Range }) {
                 <span className="font-display font-semibold text-txt w-10 text-right">{c.n.toLocaleString()}</span>
               </div>
             ))}
-            {!corridors.length && <div className="text-txt-muted text-xs py-4 text-center">No data</div>}
+            {corErr ? <LoadError onRetry={loadCor} /> : !corridors.length && <div className="text-txt-muted text-xs py-4 text-center">No data</div>}
           </div>
         </Section>
 
@@ -89,7 +103,7 @@ export default function Insights({ range }: { range: Range }) {
                 <span className="font-display font-semibold text-txt w-10 text-right">{g.n.toLocaleString()}</span>
               </div>
             ))}
-            {!groups.length && <div className="text-txt-muted text-xs py-4 text-center">No data</div>}
+            {grpErr ? <LoadError onRetry={loadGrp} /> : !groups.length && <div className="text-txt-muted text-xs py-4 text-center">No data</div>}
           </div>
         </Section>
       </div>

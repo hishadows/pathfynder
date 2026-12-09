@@ -1,6 +1,8 @@
 import type { DashboardData } from '../lib/api'
+import LoadError from './LoadError'
 
-export default function SupplyGap({ d }: { d: DashboardData | null }) {
+export default function SupplyGap({ d, error, onRetry }: { d: DashboardData | null; error?: boolean; onRetry: () => void }) {
+  if (error) return <LoadError onRetry={onRetry} className="card" />
   const c = d?.counts
   if (!d || !c || !c.total) return null
   const paxPct = Math.round((c.passengers / c.total) * 100)

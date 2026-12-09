@@ -34,6 +34,9 @@ export default function App() {
   const [dash, setDash] = useState<DashboardData | null>(null)
   const [sig, setSig] = useState<Sig | null>(null)
   const [dashLoading, setDashLoading] = useState(true)
+  const [statsErr, setStatsErr] = useState(false)
+  const [dashErr, setDashErr] = useState(false)
+  const [sigErr, setSigErr] = useState(false)
   const [nonce, setNonce] = useState(0) // bump to force refresh
 
   const onPreset = (key: string) => {
@@ -49,23 +52,32 @@ export default function App() {
 
   const loadStats = useCallback(async () => {
     setLoading(true)
+    setStatsErr(false)
     try { setStats(await fetchWindowStats(range.start, range.end)) }
-    catch { setStats(null) }
+    catch { setStats(null); setStatsErr(true) }
     finally { setLoading(false) }
   }, [range.start, range.end])
 
   useEffect(() => { if (authed) loadStats() }, [authed, loadStats, nonce])
 
   // All-time admin data (not date-filtered): dashboard_data + demand signals
+  const loadDash = useCallback(() => {
+    setDashLoading(true)
+    setDashErr(false)
+    return fetchDashboardData().then((d) => setDash(d)).catch(() => { setDash(null); setDashErr(true) })
+      .finally(() => setDashLoading(false))
+  }, [])
+
+  const loadSig = useCallback(() => {
+    setSigErr(false)
+    return fetchDemandSignals().then((d) => setSig(d)).catch(() => { setSig(null); setSigErr(true) })
+  }, [])
+
   useEffect(() => {
     if (!authed) return
-    let alive = true
-    setDashLoading(true)
-    fetchDashboardData().then((d) => alive && setDash(d)).catch(() => alive && setDash(null))
-      .finally(() => alive && setDashLoading(false))
-    fetchDemandSignals().then((d) => alive && setSig(d)).catch(() => alive && setSig(null))
-    return () => { alive = false }
-  }, [authed, nonce])
+    loadDash()
+    loadSig()
+  }, [authed, nonce, loadDash, loadSig])
 
   useEffect(() => {
     const onUnauthorized = () => setAuthed(false)
@@ -79,18 +91,18 @@ export default function App() {
     <div className="min-h-screen flex flex-col">
       <Header onRefresh={() => setNonce((n) => n + 1)} refreshing={loading} />
       <main className="px-3 sm:px-6 py-4 flex flex-col gap-5 max-w-[1600px] w-full mx-auto pb-16">
-        <SupplyGap d={dash} />
+        <SupplyGap d={dash} error={dashErr} onRetry={loadDash} />
 
         <DateFilter range={range} activePreset={activePreset} onPreset={onPreset} onCustom={onCustom} />
 
         <div>
           <SectionLabel>Overview · {range.label}</SectionLabel>
-          <KpiStrip s={stats} loading={loading} />
+          <KpiStrip s={stats} loading={loading} error={statsErr} onRetry={loadStats} />
         </div>
 
         <div>
           <SectionLabel>Demand signals · all time</SectionLabel>
-          <DemandSignals sig={sig} geo={dash?.counts?.geo ?? null} />
+          <DemandSignals sig={sig} geo={dash?.counts?.geo ?? null} error={sigErr} onRetry={loadSig} />
         </div>
 
         <div>
@@ -104,7 +116,7 @@ export default function App() {
 
         <div>
           <SectionLabel>Admin data · all</SectionLabel>
-          <AdminTables d={dash} loading={dashLoading} />
+          <AdminTables d={dash} loading={dashLoading} onRetry={loadDash} />
         </div>
 
         <footer className="text-center text-[10px] text-txt-muted pt-4">

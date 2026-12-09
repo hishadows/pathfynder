@@ -1,4 +1,5 @@
 import type { WindowStats } from '../lib/api'
+import LoadError from './LoadError'
 
 function Kpi({ label, value, sub, color }: { label: string; value: string; sub?: string; color: string }) {
   return (
@@ -11,12 +12,14 @@ function Kpi({ label, value, sub, color }: { label: string; value: string; sub?:
   )
 }
 
-export default function KpiStrip({ s, loading }: { s: WindowStats | null; loading: boolean }) {
+export default function KpiStrip({ s, loading, error, onRetry }: { s: WindowStats | null; loading: boolean; error?: boolean; onRetry: () => void }) {
   const n = (v: number) => v.toLocaleString('en-CA')
   const geoTotal = s ? s.geo_ok + s.geo_failed : 0
   const geoPct = s && geoTotal ? Math.round((s.geo_ok / geoTotal) * 100) : 0
   const urgentPct = s && s.total ? Math.round((s.urgent / s.total) * 100) : 0
   const paxPerDriver = s && s.drivers ? (s.passengers / s.drivers).toFixed(1) : '—'
+
+  if (error && !loading) return <LoadError onRetry={onRetry} className="card" />
 
   if (loading || !s) {
     return (

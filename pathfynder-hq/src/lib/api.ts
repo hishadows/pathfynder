@@ -49,6 +49,20 @@ function handleUnauthorized(error: { message?: string }) {
   }
 }
 
+/** Retry a flaky/slow call (e.g. a 3s anon statement_timeout 500). Auth errors are never retried. */
+export async function withRetry<T>(fn: () => Promise<T>, tries = 2, delayMs = 800): Promise<T> {
+  let last: unknown
+  for (let i = 0; i <= tries; i++) {
+    try { return await fn() }
+    catch (e: any) {
+      last = e
+      if (/unauthorized|forbidden/i.test(e?.message ?? '')) throw e
+      if (i < tries) await new Promise((r) => setTimeout(r, delayMs * (i + 1)))
+    }
+  }
+  throw last
+}
+
 const typeArg = (t: FeedType): string | null =>
   t === 'passenger' ? 'passenger' : t === 'driver' ? 'Driver' : null
 
@@ -78,40 +92,50 @@ export async function fetchFeed(opts: {
 
 /** KPI aggregates for a Toronto day-range. */
 export async function fetchWindowStats(startDay: string, endDay: string): Promise<WindowStats> {
-  const { startUtc, endUtc } = torontoRangeToUtc(startDay, endDay)
-  const { data, error } = await supabase.rpc('get_window_stats', { p_start: startUtc, p_end: endUtc })
-  if (error) throw error
-  return data as WindowStats
+  return withRetry(async () => {
+    const { startUtc, endUtc } = torontoRangeToUtc(startDay, endDay)
+    const { data, error } = await supabase.rpc('get_window_stats', { p_start: startUtc, p_end: endUtc })
+    if (error) throw error
+    return data as WindowStats
+  })
 }
 
 // ── Insight RPCs already present in the project ──
 export async function fetchHourly(): Promise<{ hour: number; count: number }[]> {
-  const { data, error } = await supabase.rpc('get_hourly_activity')
-  if (error) throw error
-  return (data ?? []) as any
+  return withRetry(async () => {
+    const { data, error } = await supabase.rpc('get_hourly_activity')
+    if (error) throw error
+    return (data ?? []) as any
+  })
 }
 
 export async function fetchCorridors(lim = 10): Promise<any[]> {
-  const { data, error } = await supabase.rpc('get_top_corridors', { lim })
-  if (error) throw error
-  return (data ?? []) as any
+  return withRetry(async () => {
+    const { data, error } = await supabase.rpc('get_top_corridors', { lim })
+    if (error) throw error
+    return (data ?? []) as any
+  })
 }
 
 export async function fetchGroups(lim = 8): Promise<any[]> {
-  const { data, error } = await supabase.rpc('get_top_groups', { lim })
-  if (error) throw error
-  return (data ?? []) as any
+  return withRetry(async () => {
+    const { data, error } = await supabase.rpc('get_top_groups', { lim })
+    if (error) throw error
+    return (data ?? []) as any
+  })
 }
 
 export interface DayPoint { day: string; total: number; passengers: number; drivers: number }
 
 export async function fetchDailySeries(startDay: string, endDay: string): Promise<DayPoint[]> {
-  const { startUtc, endUtc } = torontoRangeToUtc(startDay, endDay)
-  const { data, error } = await supabase.rpc('get_daily_series', { p_start: startUtc, p_end: endUtc })
-  if (error) throw error
-  return (data ?? []).map((d: any) => ({
-    day: d.day, total: Number(d.total), passengers: Number(d.passengers), drivers: Number(d.drivers),
-  }))
+  return withRetry(async () => {
+    const { startUtc, endUtc } = torontoRangeToUtc(startDay, endDay)
+    const { data, error } = await supabase.rpc('get_daily_series', { p_start: startUtc, p_end: endUtc })
+    if (error) throw error
+    return (data ?? []).map((d: any) => ({
+      day: d.day, total: Number(d.total), passengers: Number(d.passengers), drivers: Number(d.drivers),
+    }))
+  })
 }
 
 export interface PowerUser {
@@ -129,25 +153,27 @@ export interface PowerUser {
 export async function fetchPowerUsers(
   startDay: string, endDay: string, type: FeedType, limit: number,
 ): Promise<PowerUser[]> {
-  const { startUtc, endUtc } = torontoRangeToUtc(startDay, endDay)
-  const { data, error } = await supabase.rpc('get_power_users', {
-    p_start: startUtc,
-    p_end: endUtc,
-    p_type: typeArg(type),
-    p_limit: limit,
-    p_pass: getPass(),
+  return withRetry(async () => {
+    const { startUtc, endUtc } = torontoRangeToUtc(startDay, endDay)
+    const { data, error } = await supabase.rpc('get_power_users', {
+      p_start: startUtc,
+      p_end: endUtc,
+      p_type: typeArg(type),
+      p_limit: limit,
+      p_pass: getPass(),
+    })
+    if (error) { handleUnauthorized(error); throw error }
+    return (data ?? []).map((d: any) => ({
+      sender_number: d.sender_number,
+      sender_name: d.sender_name,
+      msg_count: Number(d.msg_count),
+      passenger_count: Number(d.passenger_count),
+      driver_count: Number(d.driver_count),
+      last_seen: d.last_seen,
+      top_pickup: d.top_pickup,
+      top_dropoff: d.top_dropoff,
+    }))
   })
-  if (error) { handleUnauthorized(error); throw error }
-  return (data ?? []).map((d: any) => ({
-    sender_number: d.sender_number,
-    sender_name: d.sender_name,
-    msg_count: Number(d.msg_count),
-    passenger_count: Number(d.passenger_count),
-    driver_count: Number(d.driver_count),
-    last_seen: d.last_seen,
-    top_pickup: d.top_pickup,
-    top_dropoff: d.top_dropoff,
-  }))
 }
 
 // ── dashboard_data (passphrase-checked; phones already masked server-side) ──
@@ -183,15 +209,17 @@ export interface DashboardData {
 }
 
 export async function fetchDashboardData(): Promise<DashboardData> {
-  const { data, error } = await supabase.rpc('dashboard_data', { p_pass: getPass() })
-  if (error) { handleUnauthorized(error); throw error }
-  const d = (data ?? {}) as any
-  return {
-    rides: d.rides ?? [],
-    bookings: d.bookings ?? [],
-    tg_users: d.tg_users ?? [],
-    counts: d.counts ?? null,
-  }
+  return withRetry(async () => {
+    const { data, error } = await supabase.rpc('dashboard_data', { p_pass: getPass() })
+    if (error) { handleUnauthorized(error); throw error }
+    const d = (data ?? {}) as any
+    return {
+      rides: d.rides ?? [],
+      bookings: d.bookings ?? [],
+      tg_users: d.tg_users ?? [],
+      counts: d.counts ?? null,
+    }
+  })
 }
 
 export interface DemandSignals {
@@ -203,8 +231,10 @@ export interface DemandSignals {
 }
 
 export async function fetchDemandSignals(): Promise<DemandSignals | null> {
-  const { data, error } = await supabase.rpc('get_demand_signals')
-  if (error) throw error
-  const r = Array.isArray(data) ? data[0] : data
-  return r ? (r as DemandSignals) : null
+  return withRetry(async () => {
+    const { data, error } = await supabase.rpc('get_demand_signals')
+    if (error) throw error
+    const r = Array.isArray(data) ? data[0] : data
+    return r ? (r as DemandSignals) : null
+  })
 }

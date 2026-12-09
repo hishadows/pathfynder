@@ -10,11 +10,8 @@ export default function Header({ onRefresh, refreshing }: { onRefresh: () => voi
 
   return (
     <header className="bg-surface border-b border-border h-14 px-4 sm:px-6 flex items-center gap-3 sticky top-0 z-50">
-      <div className="w-[34px] h-[34px] bg-accent rounded-lg flex items-center justify-center shrink-0">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2"
-          strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2.5" fill="#fff" stroke="none" />
-        </svg>
+      <div className="w-9 h-9 bg-white rounded-lg flex items-center justify-center shrink-0 overflow-hidden">
+        <img src="/logo.png" alt="Pathfynder" width={36} height={36} className="w-full h-full object-contain p-0.5" />
       </div>
       <div className="font-display text-[17px] font-bold">Path<span className="text-accent">fynder</span></div>
       <div className="hidden sm:block w-px h-5 bg-border" />
