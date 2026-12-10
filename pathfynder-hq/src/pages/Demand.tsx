@@ -17,18 +17,27 @@ function Small({ label, value, pct }: { label: string; value: number; pct: numbe
   )
 }
 
+const NoTime = () => <div className="text-[13px] text-txt-muted py-6 text-center">Not available for Poparide (no post time)</div>
+
 export default function Demand({ d }: { d: HqData }) {
-  const { ins, insPrev, isAll } = d
+  const { ins, insPrev, isAll, selected } = d
+  const waOn = selected.includes('whatsapp')
+  const hasPostTime = selected.some((k) => k !== 'poparide')
   const prevRoutes = new Map((insPrev.data?.routes ?? []).map((r) => [routeKey(r), r.passengers]))
   const havePrev = !isAll && !!insPrev.data
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-3 gap-3">
-        <Async src={ins} boxed h="h-[68px]">{(s) => <Small label="Urgent" value={s.totals.urgent} pct={pctOf(s.totals.urgent, s.totals.passengers)} />}</Async>
-        <Async src={ins} boxed h="h-[68px]">{(s) => <Small label="Airport" value={s.totals.airport} pct={pctOf(s.totals.airport, s.totals.passengers)} />}</Async>
-        <Async src={ins} boxed h="h-[68px]">{(s) => <Small label="Daily" value={s.totals.daily} pct={pctOf(s.totals.daily, s.totals.passengers)} />}</Async>
-      </div>
+      {waOn && (
+        <div className="flex flex-col gap-2">
+          <div className="seclabel">WhatsApp only</div>
+          <div className="grid grid-cols-3 gap-3">
+            <Async src={ins} boxed h="h-[68px]">{(s) => <Small label="Urgent" value={s.totals.urgent} pct={pctOf(s.totals.urgent, s.totals.passengers)} />}</Async>
+            <Async src={ins} boxed h="h-[68px]">{(s) => <Small label="Airport" value={s.totals.airport} pct={pctOf(s.totals.airport, s.totals.passengers)} />}</Async>
+            <Async src={ins} boxed h="h-[68px]">{(s) => <Small label="Daily" value={s.totals.daily} pct={pctOf(s.totals.daily, s.totals.passengers)} />}</Async>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card title="Top routes" right="passengers">
@@ -78,10 +87,10 @@ export default function Demand({ d }: { d: HqData }) {
         </Card>
 
         <Card title="Busiest hours" right={<Legend items={[{ label: 'Passengers', color: 'rgb(var(--c-purple))' }, { label: 'Drivers', color: 'rgb(var(--c-green))' }]} />}>
-          <Async src={ins} h="h-[220px]">{(s) => <PaxDriverBars kind="hour" data={s.hourly.map((h) => ({ k: h.hour, passengers: h.passengers, drivers: h.drivers }))} />}</Async>
+          {!hasPostTime ? <NoTime /> : <Async src={ins} h="h-[220px]">{(s) => <PaxDriverBars kind="hour" data={s.hourly.map((h) => ({ k: h.hour, passengers: h.passengers, drivers: h.drivers }))} />}</Async>}
         </Card>
         <Card title="Busiest days" right={<Legend items={[{ label: 'Passengers', color: 'rgb(var(--c-purple))' }, { label: 'Drivers', color: 'rgb(var(--c-green))' }]} />}>
-          <Async src={ins} h="h-[220px]">{(s) => <PaxDriverBars kind="dow" data={s.weekday.map((h) => ({ k: h.dow, passengers: h.passengers, drivers: h.drivers }))} />}</Async>
+          {!hasPostTime ? <NoTime /> : <Async src={ins} h="h-[220px]">{(s) => <PaxDriverBars kind="dow" data={s.weekday.map((h) => ({ k: h.dow, passengers: h.passengers, drivers: h.drivers }))} />}</Async>}
         </Card>
       </div>
       {!isAll && <p className="text-[11px] text-txt-muted">Route changes compare against the previous period's top 10 routes.</p>}

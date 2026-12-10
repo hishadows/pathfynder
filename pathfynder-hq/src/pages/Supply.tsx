@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { HqData } from '../lib/useHqData'
 import { fillDays } from '../lib/time'
+import { DAILY_ZERO } from '../lib/api'
 import { Async, BarList, Card, DataList, Delta, Kpi, Legend, n0, ratio, shortCity } from '../components/ui'
 import { PaxDriverLines } from '../components/charts'
 
@@ -20,10 +21,10 @@ const statusCls = (s: string) =>
       : 'bg-surface2 text-txt-muted'
 
 export default function Supply({ d }: { d: HqData }) {
-  const { ins, insPrev, rs, dash, isAll, range } = d
+  const { ins, insPrev, dash, isAll, range } = d
   const ip = insPrev.data
   const daily = useMemo(
-    () => (ins.data ? fillDays(range.start, range.end, ins.data.daily, { passengers: 0, drivers: 0, unique_senders: 0 }) : []),
+    () => (ins.data ? fillDays(range.start, range.end, ins.data.daily, DAILY_ZERO) : []),
     [ins.data, range.start, range.end],
   )
 
@@ -65,8 +66,8 @@ export default function Supply({ d }: { d: HqData }) {
           </Async>
         </Card>
 
-        <Card title="Busiest groups" right="messages">
-          <Async src={rs} h="h-[200px]">{(x) => <BarList color="accent" rows={x.groups.map((g) => ({ label: g.group_name, value: g.n }))} />}</Async>
+        <Card title="Busiest groups" right="posts">
+          <Async src={ins} h="h-[200px]">{(x) => <BarList color="accent" rows={x.top_groups.map((g) => ({ label: g.group_name, value: g.n }))} />}</Async>
         </Card>
       </div>
     </div>

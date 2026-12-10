@@ -20,6 +20,9 @@
     --c-txt: 232 237 245;
     --c-txt-dim: 138 149 168;
     --c-txt-muted: 78 90 110;
+    --c-wa: 0 168 132;
+    --c-fb: 90 160 255;
+    --c-pp: 251 146 60;
   }
   html.light {
     color-scheme: light;
@@ -38,6 +41,9 @@
     --c-txt: 15 23 42;
     --c-txt-dim: 71 85 105;
     --c-txt-muted: 100 116 139;
+    --c-wa: 0 128 105;
+    --c-fb: 24 119 242;
+    --c-pp: 234 88 12;
   }
   * { box-sizing: border-box; }
   html, body, #root { min-height: 100%; }

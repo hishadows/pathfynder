@@ -17,14 +17,19 @@ const lbl = (s: string | null) =>
   s ? s.replace(/, Ontario, Canada/g, '').replace(/, ON, Canada/g, '').replace(/, Canada/g, '') : '—'
 
 export default function Activity({ d, range, nonce }: { d: HqData; range: Range; nonce: number }) {
-  const { dash } = d
+  const { dash, platforms, selected } = d
+  const waOn = selected.includes('whatsapp')
   return (
     <div className="flex flex-col gap-4">
       <section>
         <h3 className="text-[13px] font-semibold text-txt mb-3">Ride feed</h3>
-        <Feed range={range} key={nonce} />
+        <Feed range={range} platforms={platforms} key={nonce} />
       </section>
-      <Card title="Power users"><PowerUsers range={range} key={`pu-${nonce}`} /></Card>
+      <Card title="Power users" right="WhatsApp only">
+        {waOn
+          ? <PowerUsers range={range} key={`pu-${nonce}`} />
+          : <div className="text-txt-muted text-[13px] py-6 text-center">Power users are only tracked for WhatsApp. Select WhatsApp to see them.</div>}
+      </Card>
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         <Card title="Web bookings" right={dash.data ? `${dash.data.bookings.length} latest` : undefined}>
           <Async src={dash} h="h-[120px]">

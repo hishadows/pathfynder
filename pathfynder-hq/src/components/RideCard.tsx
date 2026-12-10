@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FeedRow } from '../lib/api'
 import { fmtMsgTime, fmtRideTime } from '../lib/time'
 import { maskPhone } from './ui'
+import { platformMeta } from '../lib/platforms'
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -18,6 +19,8 @@ export default function RideCard({ r }: { r: FeedRow }) {
   const urgent = /urgent|asap/i.test(r.important_ride ?? '')
   const geoBad = (r.geo_status ?? '').startsWith('geocode_failed')
   const phone = maskPhone(r.sender_number)
+  const pf = platformMeta(r.platform)
+  const isWa = r.platform === 'whatsapp'
 
   return (
     <div className="card overflow-hidden rounded-xl">
@@ -28,6 +31,11 @@ export default function RideCard({ r }: { r: FeedRow }) {
           </span>
           {urgent && <span className="pill bg-amber/10 text-amber border border-amber/20">Urgent</span>}
           {geoBad && <span className="pill bg-red/10 text-red border border-red/20">Geo fail</span>}
+          {pf && (
+            <span className="pill bg-surface2 text-txt-dim border border-border">
+              <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: pf.color }} />{pf.label}
+            </span>
+          )}
           <span className="ml-auto text-[11px] text-txt-muted font-display shrink-0">{fmtMsgTime(r.msg_ts)}</span>
         </div>
 
@@ -48,19 +56,25 @@ export default function RideCard({ r }: { r: FeedRow }) {
       {open && (
         <div className="border-t border-border px-3.5 py-3 bg-surface2/40 flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
-            <Field label="Phone" value={phone
-              ? <a href={`https://wa.me/${r.sender_number}`} target="_blank" rel="noreferrer" className="text-accent">{phone}</a>
-              : '—'} />
-            <Field label="Group" value={r.group_name} />
+            {phone && <Field label="Phone" value={
+              <a href={`https://wa.me/${r.sender_number}`} target="_blank" rel="noreferrer" className="text-accent">{phone}</a>} />}
+            {r.group_name && <Field label="Group" value={r.group_name} />}
             <Field label="Pickup" value={r.pickup_label} />
             <Field label="Dropoff" value={r.dropoff_label} />
             <Field label="Ride date" value={r.ride_date} />
             <Field label="Ride time" value={fmtRideTime(r.ride_time)} />
-            <Field label="Frequency" value={r.ride_frequency} />
-            <Field label="Priority" value={r.important_ride} />
-            <Field label="Geo status" value={r.geo_status} />
-            <Field label="Conditions" value={r.additional_conditions} />
+            {!isWa && r.price && <Field label="Price" value={r.price} />}
+            {!isWa && r.seats != null && <Field label="Seats" value={r.seats} />}
+            {isWa && <>
+              <Field label="Frequency" value={r.ride_frequency} />
+              <Field label="Priority" value={r.important_ride} />
+              <Field label="Geo status" value={r.geo_status} />
+              <Field label="Conditions" value={r.additional_conditions} />
+            </>}
           </div>
+          {!isWa && r.source_url && (
+            <a href={r.source_url} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-accent self-start">Open post ↗</a>
+          )}
           {r.original_message && (
             <div>
               <div className="text-[11px] text-txt-muted mb-1">Original message</div>

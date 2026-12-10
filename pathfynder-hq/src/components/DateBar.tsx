@@ -1,5 +1,6 @@
 import { dayCount, torontoToday, torontoDaysAgo } from '../lib/time'
 import type { Range } from '../lib/range'
+import { PLATFORMS, type Platform } from '../lib/platforms'
 
 export const FIRST_DAY = '2026-06-05' // earliest message in the dataset
 
@@ -14,11 +15,13 @@ const chipOn = 'bg-accent border-accent text-white'
 const chipOff = 'bg-surface border-border text-txt-dim hover:border-border2'
 const input = 'bg-surface border border-border rounded-xl px-3 py-2 text-[13px] text-txt outline-none focus:border-accent min-w-0 w-full'
 
-export default function DateBar({ range, activePreset, onPreset, onCustom }: {
+export default function DateBar({ range, activePreset, onPreset, onCustom, platforms, onPlatform }: {
   range: Range
   activePreset: string
   onPreset: (key: string) => void
   onCustom: (start: string, end: string) => void
+  platforms: Platform[]
+  onPlatform: (key: Platform | null) => void
 }) {
   const today = torontoToday()
   const n = dayCount(range.start, range.end)
@@ -36,6 +39,19 @@ export default function DateBar({ range, activePreset, onPreset, onCustom }: {
           )}
         </div>
         {activePreset !== 'all' && <div className="md:hidden -mt-1 text-[11px] text-txt-muted">{caption}</div>}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label="Platforms">
+          <button onClick={() => onPlatform(null)} aria-pressed={!platforms.length} className={`chip !px-3 ${!platforms.length ? chipOn : chipOff}`}>All</button>
+          {PLATFORMS.map((p) => {
+            const on = platforms.includes(p.key)
+            return (
+              <button key={p.key} onClick={() => onPlatform(p.key)} aria-pressed={on}
+                className={`chip !px-2.5 flex items-center gap-1.5 ${on ? 'text-txt' : 'bg-surface border-border text-txt-dim hover:border-border2'}`}
+                style={on ? { borderColor: p.color, background: p.color.replace(')', ' / 0.14)') } : undefined}>
+                <span className="inline-block w-2 h-2 rounded-full shrink-0" style={{ background: p.color }} />{p.label}
+              </button>
+            )
+          })}
+        </div>
         {activePreset === 'custom' && (
           <div className="grid grid-cols-2 gap-2 md:max-w-md">
             <label className="flex flex-col gap-1 text-[11px] text-txt-muted">From
