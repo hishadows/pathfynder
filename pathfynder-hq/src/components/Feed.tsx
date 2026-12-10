@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchFeed, type FeedRow, type FeedType } from '../lib/api'
 import { torontoToday } from '../lib/time'
-import type { Range } from './DateFilter'
+import type { Range } from '../lib/range'
 import RideCard from './RideCard'
 
 type Mode = 'live' | 'today' | 'past'
@@ -67,38 +67,38 @@ export default function Feed({ range }: { range: Range }) {
 
   const Tab = ({ m, label }: { m: Mode; label: string }) => (
     <button onClick={() => setMode(m)}
-      className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors ${
-        mode === m ? 'bg-accent text-white' : 'bg-surface2 text-txt-dim hover:text-txt'}`}>
+      className={`chip ${
+        mode === m ? 'bg-accent border-accent text-white' : 'bg-surface border-border text-txt-dim'}`}>
       {label}
     </button>
   )
 
   const TypeChip = ({ t, label }: { t: FeedType; label: string }) => (
     <button onClick={() => setType(t)}
-      className={`chip ${type === t ? 'bg-accent/15 border-accent/40 text-accent' : 'bg-surface2 border-border text-txt-dim'}`}>
+      className={`chip ${type === t ? 'bg-accent border-accent text-white' : 'bg-surface border-border text-txt-dim'}`}>
       {label}
     </button>
   )
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2 flex-wrap">
-        <Tab m="live" label="🔴 Live" />
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <Tab m="live" label="Live" />
         <Tab m="today" label="Today" />
         <Tab m="past" label="Past" />
-        {mode === 'live' && <span className="text-[11px] text-txt-muted">auto-refresh · 15s</span>}
-        {mode === 'past' && <span className="text-[11px] text-txt-muted">{range.label}</span>}
+        {mode === 'live' && <span className="text-[11px] text-txt-muted whitespace-nowrap">auto-refresh 15s</span>}
+        {mode === 'past' && <span className="text-[11px] text-txt-muted whitespace-nowrap">{range.label}</span>}
       </div>
 
       <div className="flex items-center gap-2 flex-wrap">
-        <div className="relative flex-1 min-w-[180px]">
+        <div className="relative basis-full md:basis-0 flex-1 md:min-w-[260px]">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgb(var(--c-txt-muted))" strokeWidth="2"
             className="absolute left-3 top-1/2 -translate-y-1/2">
             <circle cx="11" cy="11" r="7" /><path d="M21 21l-4-4" strokeLinecap="round" />
           </svg>
           <input value={search} onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name, phone, city, group, message…"
-            className="w-full bg-surface2 border border-border rounded-lg pl-9 pr-3 py-2 text-xs text-txt outline-none focus:border-accent placeholder:text-txt-muted" />
+            placeholder="Search name, city, group, message…"
+            className="w-full bg-surface border border-border rounded-full pl-9 pr-3 py-2 text-[13px] text-txt outline-none focus:border-accent placeholder:text-txt-muted" />
         </div>
         <TypeChip t="all" label="All" />
         <TypeChip t="passenger" label="Passengers" />
@@ -123,10 +123,10 @@ export default function Feed({ range }: { range: Range }) {
       {pages > 1 && (
         <div className="flex items-center justify-center gap-2 pt-1">
           <button disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}
-            className="chip bg-surface2 border-border text-txt-dim disabled:opacity-40">Prev</button>
-          <span className="text-xs text-txt-muted font-display">{page + 1}</span>
+            className="chip bg-surface border-border text-txt-dim disabled:opacity-40">Prev</button>
+          <span className="text-[13px] text-txt-muted">{page + 1}</span>
           <button disabled={page + 1 >= pages} onClick={() => setPage((p) => p + 1)}
-            className="chip bg-surface2 border-border text-txt-dim disabled:opacity-40">Next</button>
+            className="chip bg-surface border-border text-txt-dim disabled:opacity-40">Next</button>
         </div>
       )}
     </div>

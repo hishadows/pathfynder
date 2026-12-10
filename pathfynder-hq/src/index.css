@@ -55,8 +55,12 @@
 }
 
 @layer components {
-  .card { @apply bg-surface border border-border rounded-xl; }
-  .seclabel { @apply text-[10px] font-semibold text-txt-muted uppercase tracking-widest; }
-  .pill { @apply inline-flex items-center gap-1 text-[9px] font-semibold px-2 py-0.5 rounded-full uppercase; }
-  .chip { @apply text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors cursor-pointer select-none; }
+  .card { @apply bg-surface border border-border rounded-2xl; }
+  .seclabel { @apply text-[11px] font-semibold text-txt-muted uppercase tracking-wider; }
+  .pill { @apply inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full; }
+  .chip { @apply text-[13px] font-medium px-3.5 py-1.5 rounded-full border transition-colors cursor-pointer select-none whitespace-nowrap; }
+  .num { @apply font-body font-bold tracking-tight leading-none; font-variant-numeric: tabular-nums; }
 }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

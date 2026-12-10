@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import type { FeedRow } from '../lib/api'
 import { fmtMsgTime, fmtRideTime } from '../lib/time'
+import { maskPhone } from './ui'
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <div className="text-[9px] uppercase tracking-wide text-txt-muted mb-0.5">{label}</div>
+      <div className="text-[11px] text-txt-muted mb-0.5">{label}</div>
       <div className="text-xs text-txt-dim break-words">{value ?? '—'}</div>
     </div>
   )
@@ -16,10 +17,10 @@ export default function RideCard({ r }: { r: FeedRow }) {
   const isDriver = r.type === 'Driver'
   const urgent = /urgent|asap/i.test(r.important_ride ?? '')
   const geoBad = (r.geo_status ?? '').startsWith('geocode_failed')
-  const phone = r.sender_number ? `+${r.sender_number}` : null
+  const phone = maskPhone(r.sender_number)
 
   return (
-    <div className="card overflow-hidden">
+    <div className="card overflow-hidden rounded-xl">
       <button onClick={() => setOpen((o) => !o)} className="w-full text-left p-3.5 flex flex-col gap-2">
         <div className="flex items-center gap-2">
           <span className={`pill ${isDriver ? 'bg-green/10 text-green border border-green/20' : 'bg-purple/10 text-purple border border-purple/20'}`}>
@@ -62,13 +63,13 @@ export default function RideCard({ r }: { r: FeedRow }) {
           </div>
           {r.original_message && (
             <div>
-              <div className="text-[9px] uppercase tracking-wide text-txt-muted mb-1">Original message</div>
+              <div className="text-[11px] text-txt-muted mb-1">Original message</div>
               <div className="text-xs text-txt-dim whitespace-pre-wrap bg-bg/60 border border-border rounded-lg p-2.5 max-h-40 overflow-auto">
                 {r.original_message}
               </div>
             </div>
           )}
-          <div className="text-[10px] text-txt-muted">Row #{r.id}</div>
+          <div className="text-[11px] text-txt-muted">Row #{r.id}</div>
         </div>
       )}
     </div>

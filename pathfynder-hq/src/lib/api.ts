@@ -100,28 +100,6 @@ export async function fetchWindowStats(startDay: string, endDay: string): Promis
   })
 }
 
-// ── Insight RPCs ──
-export async function fetchHourly(): Promise<{ hour: number; count: number }[]> {
-  return withRetry(async () => {
-    const { data, error } = await supabase.rpc('get_hourly_activity')
-    if (error) throw error
-    return (data ?? []) as any
-  })
-}
-
-export interface DayPoint { day: string; total: number; passengers: number; drivers: number }
-
-export async function fetchDailySeries(startDay: string, endDay: string): Promise<DayPoint[]> {
-  return withRetry(async () => {
-    const { startUtc, endUtc } = torontoRangeToUtc(startDay, endDay)
-    const { data, error } = await supabase.rpc('get_daily_series', { p_start: startUtc, p_end: endUtc })
-    if (error) throw error
-    return (data ?? []).map((d: any) => ({
-      day: d.day, total: Number(d.total), passengers: Number(d.passengers), drivers: Number(d.drivers),
-    }))
-  })
-}
-
 export interface PowerUser {
   sender_number: number | null
   sender_name: string | null
@@ -238,5 +216,40 @@ export async function fetchRangeStats(startDay: string, endDay: string): Promise
       groups: (d.groups ?? []).map((g: any) => ({ ...g, n: Number(g.n) })),
       counts: d.counts ?? null,
     }
+  })
+}
+
+// ── hq_insights (passphrase-checked): hourly/weekday/daily series, cities, routes, unmet demand, totals, platform ──
+export interface InsightsTotals {
+  total: number; passengers: number; drivers: number
+  unique_passengers: number; unique_drivers: number
+  urgent: number; airport: number; daily: number; groups: number
+}
+export interface InsightsRoute { pickup: string; dropoff: string; passengers: number; drivers: number }
+export interface InsightsData {
+  hourly: { hour: number; passengers: number; drivers: number }[]
+  weekday: { dow: number; passengers: number; drivers: number }[]
+  daily: { day: string; passengers: number; drivers: number; unique_senders: number }[]
+  top_pickups: { city: string; n: number }[]
+  top_dropoffs: { city: string; n: number }[]
+  routes: InsightsRoute[]
+  unmet: InsightsRoute[]
+  totals: InsightsTotals
+  platform: { driver_trips: number; bookings: number; tg_users: number }
+}
+
+export async function fetchInsights(startDay: string, endDay: string): Promise<InsightsData> {
+  return withRetry(async () => {
+    const { startUtc, endUtc } = torontoRangeToUtc(startDay, endDay)
+    const { data, error } = await supabase.rpc('hq_insights', { p_start: startUtc, p_end: endUtc, p_pass: getPass() })
+    if (error) { handleUnauthorized(error); throw error }
+    const d = (data ?? {}) as any
+    return {
+      hourly: d.hourly ?? [], weekday: d.weekday ?? [], daily: d.daily ?? [],
+      top_pickups: d.top_pickups ?? [], top_dropoffs: d.top_dropoffs ?? [],
+      routes: d.routes ?? [], unmet: d.unmet ?? [],
+      totals: d.totals ?? { total: 0, passengers: 0, drivers: 0, unique_passengers: 0, unique_drivers: 0, urgent: 0, airport: 0, daily: 0, groups: 0 },
+      platform: d.platform ?? { driver_trips: 0, bookings: 0, tg_users: 0 },
+    } as InsightsData
   })
 }
