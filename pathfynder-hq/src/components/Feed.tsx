@@ -92,7 +92,7 @@ export default function Feed({ range }: { range: Range }) {
 
       <div className="flex items-center gap-2 flex-wrap">
         <div className="relative flex-1 min-w-[180px]">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4e5a6e" strokeWidth="2"
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgb(var(--c-txt-muted))" strokeWidth="2"
             className="absolute left-3 top-1/2 -translate-y-1/2">
             <circle cx="11" cy="11" r="7" /><path d="M21 21l-4-4" strokeLinecap="round" />
           </svg>

@@ -38,13 +38,13 @@ export default function DateFilter({
           From
           <input type="date" value={range.start} max={today} min={FIRST_DAY}
             onChange={(e) => onCustom(e.target.value, range.end)}
-            className="bg-surface2 border border-border rounded-lg px-2 py-1.5 text-txt text-xs outline-none focus:border-accent [color-scheme:dark]" />
+            className="bg-surface2 border border-border rounded-lg px-2 py-1.5 text-txt text-xs outline-none focus:border-accent" />
         </label>
         <label className="flex items-center gap-1.5 text-xs text-txt-muted">
           To
           <input type="date" value={range.end} max={today} min={range.start}
             onChange={(e) => onCustom(range.start, e.target.value)}
-            className="bg-surface2 border border-border rounded-lg px-2 py-1.5 text-txt text-xs outline-none focus:border-accent [color-scheme:dark]" />
+            className="bg-surface2 border border-border rounded-lg px-2 py-1.5 text-txt text-xs outline-none focus:border-accent" />
         </label>
         <span className="text-[11px] text-txt-muted ml-auto">
           Showing <b className="text-txt-dim">{range.label}</b>

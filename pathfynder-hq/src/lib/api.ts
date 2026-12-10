@@ -100,26 +100,10 @@ export async function fetchWindowStats(startDay: string, endDay: string): Promis
   })
 }
 
-// ── Insight RPCs already present in the project ──
+// ── Insight RPCs ──
 export async function fetchHourly(): Promise<{ hour: number; count: number }[]> {
   return withRetry(async () => {
     const { data, error } = await supabase.rpc('get_hourly_activity')
-    if (error) throw error
-    return (data ?? []) as any
-  })
-}
-
-export async function fetchCorridors(lim = 10): Promise<any[]> {
-  return withRetry(async () => {
-    const { data, error } = await supabase.rpc('get_top_corridors', { lim })
-    if (error) throw error
-    return (data ?? []) as any
-  })
-}
-
-export async function fetchGroups(lim = 8): Promise<any[]> {
-  return withRetry(async () => {
-    const { data, error } = await supabase.rpc('get_top_groups', { lim })
     if (error) throw error
     return (data ?? []) as any
   })
@@ -208,9 +192,10 @@ export interface DashboardData {
   counts: DashCounts | null
 }
 
-export async function fetchDashboardData(): Promise<DashboardData> {
+export async function fetchDashboardData(startDay: string, endDay: string): Promise<DashboardData> {
   return withRetry(async () => {
-    const { data, error } = await supabase.rpc('dashboard_data', { p_pass: getPass() })
+    const { startUtc, endUtc } = torontoRangeToUtc(startDay, endDay)
+    const { data, error } = await supabase.rpc('dashboard_data', { p_pass: getPass(), p_start: startUtc, p_end: endUtc })
     if (error) { handleUnauthorized(error); throw error }
     const d = (data ?? {}) as any
     return {
@@ -230,11 +215,28 @@ export interface DemandSignals {
   daily_count: number
 }
 
-export async function fetchDemandSignals(): Promise<DemandSignals | null> {
+export interface RangeCorridor { pickup: string; dropoff: string; n: number }
+export interface RangeGroup { group_name: string; n: number }
+export interface RangeCounts { total: number; geo: number; passengers: number; drivers: number }
+export interface RangeStats {
+  demand: DemandSignals | null
+  corridors: RangeCorridor[]
+  groups: RangeGroup[]
+  counts: RangeCounts | null
+}
+
+/** Demand signals, top corridors/groups and counts for a Toronto day-range (passphrase-checked). */
+export async function fetchRangeStats(startDay: string, endDay: string): Promise<RangeStats> {
   return withRetry(async () => {
-    const { data, error } = await supabase.rpc('get_demand_signals')
-    if (error) throw error
-    const r = Array.isArray(data) ? data[0] : data
-    return r ? (r as DemandSignals) : null
+    const { startUtc, endUtc } = torontoRangeToUtc(startDay, endDay)
+    const { data, error } = await supabase.rpc('hq_range_stats', { p_start: startUtc, p_end: endUtc, p_pass: getPass() })
+    if (error) { handleUnauthorized(error); throw error }
+    const d = (data ?? {}) as any
+    return {
+      demand: d.demand ?? null,
+      corridors: (d.corridors ?? []).map((c: any) => ({ ...c, n: Number(c.n) })),
+      groups: (d.groups ?? []).map((g: any) => ({ ...g, n: Number(g.n) })),
+      counts: d.counts ?? null,
+    }
   })
 }

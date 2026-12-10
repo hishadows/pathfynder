@@ -144,3 +144,4 @@ One task per session. Status: todo / done / parked.
 - 2026-12-08 — Dashboard counts restored via dashboard_data (no anon table access). Open: check live /dashboard.
 - 2026-12-08 — dashboard.html removed; HQ is the only admin page. Open: live check of /admin after deploy.
 - 2026-12-08 — Stats cache (pg_cron 10 min) + HQ retry + logo. Open: live check of /admin and landing numbers.
+- 2026-12-10 — /admin: every section now follows the date filter (new hq_range_stats + dashboard_data range overload; cache used for All time); light/dark toggle in header (saved in hq_theme). Open: live check of /admin after deploy.

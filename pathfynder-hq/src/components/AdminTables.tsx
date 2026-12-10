@@ -66,7 +66,7 @@ export default function AdminTables({ d, loading, onRetry }: { d: DashboardData 
   }
   return (
     <div className="flex flex-col gap-4">
-      <Panel title="Driver trips" badge={`${d.rides.length} trips · all`}>
+      <Panel title="Driver trips" badge={`${d.rides.length} ${d.rides.length === 1 ? 'trip' : 'trips'}`}>
         <table className="w-full text-xs">
           <thead><tr><TH>Driver</TH><TH>Status</TH><TH>Pickup</TH><TH>Dropoff</TH><TH>Time</TH><TH>Date</TH><TH>Seats</TH><TH>Platform</TH></tr></thead>
           <tbody>
@@ -105,7 +105,7 @@ export default function AdminTables({ d, loading, onRetry }: { d: DashboardData 
           </table>
         </Panel>
 
-        <Panel title="Telegram bot users" badge={`${d.tg_users.length} users · all`}>
+        <Panel title="Telegram bot users" badge={`${d.tg_users.length} ${d.tg_users.length === 1 ? 'user' : 'users'}`}>
           <table className="w-full text-xs">
             <thead><tr><TH>Name</TH><TH>Username</TH><TH>WhatsApp</TH><TH>Joined</TH></tr></thead>
             <tbody>

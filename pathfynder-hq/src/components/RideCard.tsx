@@ -36,7 +36,7 @@ export default function RideCard({ r }: { r: FeedRow }) {
 
         <div className="flex items-center gap-2 text-xs text-txt-dim">
           <span className="truncate max-w-[42%]">{r.pickup_label?.split(',')[0] || '—'}</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4e5a6e" strokeWidth="2" className="shrink-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgb(var(--c-txt-muted))" strokeWidth="2" className="shrink-0">
             <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <span className="truncate max-w-[42%]">{r.dropoff_label?.split(',')[0] || '—'}</span>
