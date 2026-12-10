@@ -10,7 +10,7 @@ export default function Header({ onRefresh, refreshing }: { onRefresh: () => voi
       <div className="w-7 h-7 bg-white rounded-lg border border-border flex items-center justify-center shrink-0 overflow-hidden">
         <img src="/logo.png" alt="Pathfynder" width={28} height={28} className="w-full h-full object-contain p-0.5" />
       </div>
-      <div className="text-[15px] font-semibold tracking-tight">Founder HQ</div>
+      <div className="text-[15px] font-semibold tracking-tight">Pathy HQ</div>
       <div className="ml-auto flex items-center gap-1">
         <button onClick={toggle} aria-label={`Switch to ${next} theme`} title={`Switch to ${next} theme`} className={btn}>
           {theme === 'light' ? (

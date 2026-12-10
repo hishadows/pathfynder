@@ -147,3 +147,4 @@ One task per session. Status: todo / done / parked.
 - 2026-12-10 — /admin: every section now follows the date filter (new hq_range_stats + dashboard_data range overload; cache used for All time); light/dark toggle in header (saved in hq_theme). Open: live check of /admin after deploy.
 - 2026-12-10 — /admin redesigned: phone-first with 4 tabs (Overview/Demand/Supply/Activity), deltas vs previous period, routes/unmet routes/cities/hours/weekdays charts; new hq_insights RPC (all-time cached in stats_cache). Open: live check on phone.
 - 2026-12-10 — /admin platform filter (All/WhatsApp/Facebook/Poparide, multi-select, ?p=) + Facebook/Poparide data from muse_ride_posts (hq_insights_v2, get_feed_v2, single-platform all-time caches). Poparide time = fetched_at. Open: live check.
+- 2026-12-10 — /admin installable as "Pathy HQ" (own manifest scoped to /admin, dark navy icon with HQ badge). Open: add to home screen on phone and check icon/name.
