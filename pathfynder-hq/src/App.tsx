@@ -76,7 +76,7 @@ export default function App() {
         {tab === 'supply' && <Supply d={d} />}
         {tab === 'activity' && <Activity d={d} range={range} nonce={nonce} />}
         <footer className="text-center text-[11px] text-txt-muted pt-4">
-          Pathfynder Founder HQ · times shown in America/Toronto · data stored UTC
+          Pathy HQ · times shown in America/Toronto · data stored UTC
         </footer>
       </main>
       <BottomTabs tab={tab} onTab={setTab} />

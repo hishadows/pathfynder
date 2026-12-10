@@ -34,7 +34,7 @@ export default function Gate({ onPass }: { onPass: () => void }) {
           </svg>
         </div>
         <div className="font-display text-2xl font-bold">Pathfynder</div>
-        <div className="text-xs text-txt-muted mb-7">Founder HQ · restricted access</div>
+        <div className="text-xs text-txt-muted mb-7">Pathy HQ · restricted access</div>
         <input
           type="password" value={pw} autoComplete="off" placeholder="Enter passphrase"
           onChange={(e) => { setPw(e.target.value); setErr(false) }}
