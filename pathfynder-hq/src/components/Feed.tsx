@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { fetchFeed, type FeedRow, type FeedType } from '../lib/api'
 import { torontoToday } from '../lib/time'
 import type { Range } from '../lib/range'
+import type { Platform } from '../lib/platforms'
 import RideCard from './RideCard'
 
 type Mode = 'live' | 'today' | 'past'
 const PAGE = 30
 
-export default function Feed({ range }: { range: Range }) {
+export default function Feed({ range, platforms }: { range: Range; platforms: Platform[] }) {
   const [mode, setMode] = useState<Mode>('live')
   const [type, setType] = useState<FeedType>('all')
   const [search, setSearch] = useState('')
@@ -17,6 +18,7 @@ export default function Feed({ range }: { range: Range }) {
   const [page, setPage] = useState(0)
   const [loading, setLoading] = useState(false)
   const [err, setErr] = useState<string | null>(null)
+  const pk = platforms.join(',')
 
   // The effective day-range depends on the mode.
   const days = useMemo(() => {
@@ -33,14 +35,14 @@ export default function Feed({ range }: { range: Range }) {
   }, [search])
 
   // Reset to first page whenever the query shape changes.
-  useEffect(() => { setPage(0) }, [mode, type, debounced, range.start, range.end])
+  useEffect(() => { setPage(0) }, [mode, type, debounced, range.start, range.end, pk])
 
   const load = useCallback(async () => {
     setLoading(true); setErr(null)
     try {
       const { rows, total } = await fetchFeed({
         startDay: days.start, endDay: days.end, type, search: debounced,
-        limit: PAGE, offset: page * PAGE,
+        limit: PAGE, offset: page * PAGE, platforms,
       })
       setRows(rows); setTotal(total)
     } catch (e: any) {
@@ -49,7 +51,8 @@ export default function Feed({ range }: { range: Range }) {
     } finally {
       setLoading(false)
     }
-  }, [days.start, days.end, type, debounced, page])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [days.start, days.end, type, debounced, page, pk])
 
   useEffect(() => { load() }, [load])
 
@@ -97,7 +100,7 @@ export default function Feed({ range }: { range: Range }) {
             <circle cx="11" cy="11" r="7" /><path d="M21 21l-4-4" strokeLinecap="round" />
           </svg>
           <input value={search} onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name, city, group, message…"
+            placeholder="Search name, city, group, post…"
             className="w-full bg-surface border border-border rounded-full pl-9 pr-3 py-2 text-[13px] text-txt outline-none focus:border-accent placeholder:text-txt-muted" />
         </div>
         <TypeChip t="all" label="All" />
@@ -113,11 +116,11 @@ export default function Feed({ range }: { range: Range }) {
       {err && <div className="card border-red/30 bg-red/5 text-red text-xs p-3">{err}</div>}
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-        {rows.map((r) => <RideCard key={r.id} r={r} />)}
+        {rows.map((r) => <RideCard key={`${r.platform}-${r.id}`} r={r} />)}
       </div>
 
       {!loading && !rows.length && !err && (
-        <div className="card text-txt-muted text-xs py-10 text-center">No messages in this window.</div>
+        <div className="card text-txt-muted text-xs py-10 text-center">No posts in this window.</div>
       )}
 
       {pages > 1 && (

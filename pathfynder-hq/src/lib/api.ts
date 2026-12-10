@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import { torontoRangeToUtc } from './time'
+import { platformsArg, type Platform } from './platforms'
 
 export interface FeedRow {
   id: number
@@ -22,17 +23,10 @@ export interface FeedRow {
   dropoff_lat: number | null
   dropoff_lng: number | null
   total_count: number
-}
-
-export interface WindowStats {
-  total: number
-  passengers: number
-  drivers: number
-  unique_senders: number
-  active_groups: number
-  urgent: number
-  geo_ok: number
-  geo_failed: number
+  platform: Platform
+  source_url: string | null
+  price: string | null
+  seats: number | null
 }
 
 export type FeedType = 'all' | 'passenger' | 'driver'
@@ -74,9 +68,10 @@ export async function fetchFeed(opts: {
   search: string
   limit: number
   offset: number
+  platforms: Platform[]
 }): Promise<{ rows: FeedRow[]; total: number }> {
   const { startUtc, endUtc } = torontoRangeToUtc(opts.startDay, opts.endDay)
-  const { data, error } = await supabase.rpc('get_feed', {
+  const { data, error } = await supabase.rpc('get_feed_v2', {
     p_start: startUtc,
     p_end: endUtc,
     p_type: typeArg(opts.type),
@@ -84,20 +79,11 @@ export async function fetchFeed(opts: {
     p_limit: opts.limit,
     p_offset: opts.offset,
     p_pass: getPass(),
+    p_platforms: platformsArg(opts.platforms),
   })
   if (error) { handleUnauthorized(error); throw error }
   const rows = (data ?? []) as FeedRow[]
   return { rows, total: rows.length ? Number(rows[0].total_count) : 0 }
-}
-
-/** KPI aggregates for a Toronto day-range. */
-export async function fetchWindowStats(startDay: string, endDay: string): Promise<WindowStats> {
-  return withRetry(async () => {
-    const { startUtc, endUtc } = torontoRangeToUtc(startDay, endDay)
-    const { data, error } = await supabase.rpc('get_window_stats', { p_start: startUtc, p_end: endUtc })
-    if (error) throw error
-    return data as WindowStats
-  })
 }
 
 export interface PowerUser {
@@ -185,63 +171,37 @@ export async function fetchDashboardData(startDay: string, endDay: string): Prom
   })
 }
 
-export interface DemandSignals {
-  unique_passengers: number
-  urgent_count: number
-  urgent_pct: number
-  airport_count: number
-  daily_count: number
-}
-
-export interface RangeCorridor { pickup: string; dropoff: string; n: number }
-export interface RangeGroup { group_name: string; n: number }
-export interface RangeCounts { total: number; geo: number; passengers: number; drivers: number }
-export interface RangeStats {
-  demand: DemandSignals | null
-  corridors: RangeCorridor[]
-  groups: RangeGroup[]
-  counts: RangeCounts | null
-}
-
-/** Demand signals, top corridors/groups and counts for a Toronto day-range (passphrase-checked). */
-export async function fetchRangeStats(startDay: string, endDay: string): Promise<RangeStats> {
-  return withRetry(async () => {
-    const { startUtc, endUtc } = torontoRangeToUtc(startDay, endDay)
-    const { data, error } = await supabase.rpc('hq_range_stats', { p_start: startUtc, p_end: endUtc, p_pass: getPass() })
-    if (error) { handleUnauthorized(error); throw error }
-    const d = (data ?? {}) as any
-    return {
-      demand: d.demand ?? null,
-      corridors: (d.corridors ?? []).map((c: any) => ({ ...c, n: Number(c.n) })),
-      groups: (d.groups ?? []).map((g: any) => ({ ...g, n: Number(g.n) })),
-      counts: d.counts ?? null,
-    }
-  })
-}
-
-// ── hq_insights (passphrase-checked): hourly/weekday/daily series, cities, routes, unmet demand, totals, platform ──
+// ── hq_insights_v2 (passphrase-checked): hourly/weekday/daily series, cities, routes, unmet demand, totals, by platform ──
 export interface InsightsTotals {
   total: number; passengers: number; drivers: number
   unique_passengers: number; unique_drivers: number
   urgent: number; airport: number; daily: number; groups: number
 }
+export interface DailyRow {
+  day: string; passengers: number; drivers: number; unique_senders: number
+  whatsapp: number; facebook: number; poparide: number
+}
+export const DAILY_ZERO = { passengers: 0, drivers: 0, unique_senders: 0, whatsapp: 0, facebook: 0, poparide: 0 }
+export interface PlatformRow { platform: Platform; total: number; passengers: number; drivers: number }
 export interface InsightsRoute { pickup: string; dropoff: string; passengers: number; drivers: number }
 export interface InsightsData {
   hourly: { hour: number; passengers: number; drivers: number }[]
   weekday: { dow: number; passengers: number; drivers: number }[]
-  daily: { day: string; passengers: number; drivers: number; unique_senders: number }[]
+  daily: DailyRow[]
   top_pickups: { city: string; n: number }[]
   top_dropoffs: { city: string; n: number }[]
   routes: InsightsRoute[]
   unmet: InsightsRoute[]
   totals: InsightsTotals
   platform: { driver_trips: number; bookings: number; tg_users: number }
+  by_platform: PlatformRow[]
+  top_groups: { group_name: string; n: number }[]
 }
 
-export async function fetchInsights(startDay: string, endDay: string): Promise<InsightsData> {
+export async function fetchInsights(startDay: string, endDay: string, platforms: Platform[]): Promise<InsightsData> {
   return withRetry(async () => {
     const { startUtc, endUtc } = torontoRangeToUtc(startDay, endDay)
-    const { data, error } = await supabase.rpc('hq_insights', { p_start: startUtc, p_end: endUtc, p_pass: getPass() })
+    const { data, error } = await supabase.rpc('hq_insights_v2', { p_start: startUtc, p_end: endUtc, p_pass: getPass(), p_platforms: platformsArg(platforms) })
     if (error) { handleUnauthorized(error); throw error }
     const d = (data ?? {}) as any
     return {
@@ -250,6 +210,7 @@ export async function fetchInsights(startDay: string, endDay: string): Promise<I
       routes: d.routes ?? [], unmet: d.unmet ?? [],
       totals: d.totals ?? { total: 0, passengers: 0, drivers: 0, unique_passengers: 0, unique_drivers: 0, urgent: 0, airport: 0, daily: 0, groups: 0 },
       platform: d.platform ?? { driver_trips: 0, bookings: 0, tg_users: 0 },
+      by_platform: d.by_platform ?? [], top_groups: d.top_groups ?? [],
     } as InsightsData
   })
 }

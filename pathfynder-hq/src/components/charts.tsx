@@ -2,6 +2,7 @@ import {
   ResponsiveContainer, ComposedChart, Area, LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid,
 } from 'recharts'
 import { fmtDayShort } from '../lib/time'
+import { PLATFORMS, type Platform } from '../lib/platforms'
 
 const axis = { fill: 'rgb(var(--c-txt-muted))', fontSize: 11 }
 const grid = 'rgb(var(--c-border))'
@@ -91,6 +92,25 @@ export function PaxDriverBars({ data, kind }: { data: { k: number; passengers: n
           <Tooltip cursor={{ fill: 'rgb(var(--c-surface2))' }} content={<Tip labelFmt={(l: number) => (kind === 'hour' ? `${l}:00` : dows[l])} />} />
           <Bar dataKey="passengers" name="Passengers" fill={C.purple} radius={[3, 3, 0, 0]} isAnimationActive={false} />
           <Bar dataKey="drivers" name="Drivers" fill={C.green} radius={[3, 3, 0, 0]} isAnimationActive={false} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}
+
+/** Daily posts stacked by platform (selected platforms only). */
+export function PlatformStack({ data, platforms }: { data: { day: string; whatsapp: number; facebook: number; poparide: number }[]; platforms: Platform[] }) {
+  return (
+    <div className="h-[170px] w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={data} margin={margin} barCategoryGap="14%">
+          <CartesianGrid stroke={grid} vertical={false} />
+          <XAxis dataKey="day" tick={axis} tickLine={false} axisLine={false} tickFormatter={fmtDayShort} minTickGap={32} />
+          <YAxis tick={axis} tickLine={false} axisLine={false} width={38} />
+          <Tooltip cursor={{ fill: 'rgb(var(--c-surface2))' }} content={<Tip labelFmt={(l: string) => fmtDayShort(l)} />} />
+          {PLATFORMS.filter((p) => platforms.includes(p.key)).map((p) => (
+            <Bar key={p.key} dataKey={p.key} name={p.label} stackId="p" fill={p.color} isAnimationActive={false} />
+          ))}
         </BarChart>
       </ResponsiveContainer>
     </div>

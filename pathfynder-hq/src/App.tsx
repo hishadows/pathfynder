@@ -9,6 +9,7 @@ import Supply from './pages/Supply'
 import Activity from './pages/Activity'
 import { useHqData } from './lib/useHqData'
 import type { Range } from './lib/range'
+import { normalizePlatforms, readPlatformsFromUrl, writePlatformsToUrl, type Platform } from './lib/platforms'
 
 function readTab(): TabKey {
   const h = location.hash.replace('#', '')
@@ -23,6 +24,14 @@ export default function App() {
   const [activePreset, setActivePreset] = useState('30d')
   const [nonce, setNonce] = useState(0) // bump to force refresh
   const [tab, setTabState] = useState<TabKey>(readTab)
+  const [platforms, setPlatformsState] = useState<Platform[]>(readPlatformsFromUrl)
+
+  /** key null = All. Tap toggles; deselecting the last (or selecting all three) returns to All. */
+  const onPlatform = (key: Platform | null) => {
+    const next = key === null ? [] : normalizePlatforms(platforms.includes(key) ? platforms.filter((p) => p !== key) : [...platforms, key])
+    setPlatformsState(next)
+    writePlatformsToUrl(next)
+  }
 
   const setTab = (t: TabKey) => { location.hash = t; setTabState(t); window.scrollTo({ top: 0 }) }
   useEffect(() => {
@@ -50,16 +59,16 @@ export default function App() {
   }, [])
 
   const isAll = activePreset === 'all'
-  const d = useHqData(range, isAll, authed, nonce)
+  const d = useHqData(range, isAll, authed, nonce, platforms)
 
   if (!authed) return <Gate onPass={() => setAuthed(true)} />
 
-  const refreshing = [d.stats, d.statsPrev, d.rs, d.ins, d.insPrev, d.dash].some((s) => s.loading)
+  const refreshing = [d.ins, d.insPrev, d.dash].some((s) => s.loading)
 
   return (
     <div className="min-h-screen flex flex-col">
       <Header onRefresh={() => setNonce((n) => n + 1)} refreshing={refreshing} />
-      <DateBar range={range} activePreset={activePreset} onPreset={onPreset} onCustom={onCustom} />
+      <DateBar range={range} activePreset={activePreset} onPreset={onPreset} onCustom={onCustom} platforms={platforms} onPlatform={onPlatform} />
       <main className="px-4 md:px-6 pt-4 pb-28 md:pb-10 flex flex-col gap-4 max-w-[1400px] w-full mx-auto">
         <TopTabs tab={tab} onTab={setTab} />
         {tab === 'overview' && <Overview d={d} />}
