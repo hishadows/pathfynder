@@ -10,8 +10,8 @@ import SupplyGap from './components/SupplyGap'
 import DemandSignals from './components/DemandSignals'
 import AdminTables from './components/AdminTables'
 import {
-  fetchWindowStats, fetchDashboardData, fetchDemandSignals,
-  type WindowStats, type DashboardData, type DemandSignals as Sig,
+  fetchWindowStats, fetchDashboardData, fetchRangeStats,
+  type WindowStats, type DashboardData, type RangeStats,
 } from './lib/api'
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
@@ -32,11 +32,11 @@ export default function App() {
   const [stats, setStats] = useState<WindowStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [dash, setDash] = useState<DashboardData | null>(null)
-  const [sig, setSig] = useState<Sig | null>(null)
+  const [rs, setRs] = useState<RangeStats | null>(null)
   const [dashLoading, setDashLoading] = useState(true)
   const [statsErr, setStatsErr] = useState(false)
   const [dashErr, setDashErr] = useState(false)
-  const [sigErr, setSigErr] = useState(false)
+  const [rsErr, setRsErr] = useState(false)
   const [nonce, setNonce] = useState(0) // bump to force refresh
 
   const onPreset = (key: string) => {
@@ -60,24 +60,24 @@ export default function App() {
 
   useEffect(() => { if (authed) loadStats() }, [authed, loadStats, nonce])
 
-  // All-time admin data (not date-filtered): dashboard_data + demand signals
+  // Range-filtered admin data: dashboard_data (tables) + hq_range_stats (demand, corridors, groups, counts)
   const loadDash = useCallback(() => {
     setDashLoading(true)
     setDashErr(false)
-    return fetchDashboardData().then((d) => setDash(d)).catch(() => { setDash(null); setDashErr(true) })
+    return fetchDashboardData(range.start, range.end).then((d) => setDash(d)).catch(() => { setDash(null); setDashErr(true) })
       .finally(() => setDashLoading(false))
-  }, [])
+  }, [range.start, range.end])
 
-  const loadSig = useCallback(() => {
-    setSigErr(false)
-    return fetchDemandSignals().then((d) => setSig(d)).catch(() => { setSig(null); setSigErr(true) })
-  }, [])
+  const loadRs = useCallback(() => {
+    setRsErr(false)
+    return fetchRangeStats(range.start, range.end).then((d) => setRs(d)).catch(() => { setRs(null); setRsErr(true) })
+  }, [range.start, range.end])
 
   useEffect(() => {
     if (!authed) return
     loadDash()
-    loadSig()
-  }, [authed, nonce, loadDash, loadSig])
+    loadRs()
+  }, [authed, nonce, loadDash, loadRs])
 
   useEffect(() => {
     const onUnauthorized = () => setAuthed(false)
@@ -91,9 +91,9 @@ export default function App() {
     <div className="min-h-screen flex flex-col">
       <Header onRefresh={() => setNonce((n) => n + 1)} refreshing={loading} />
       <main className="px-3 sm:px-6 py-4 flex flex-col gap-5 max-w-[1600px] w-full mx-auto pb-16">
-        <SupplyGap d={dash} error={dashErr} onRetry={loadDash} />
-
         <DateFilter range={range} activePreset={activePreset} onPreset={onPreset} onCustom={onCustom} />
+
+        <SupplyGap counts={rs?.counts ?? null} trips={dash?.rides.length ?? null} error={rsErr || dashErr} onRetry={() => { loadRs(); loadDash() }} />
 
         <div>
           <SectionLabel>Overview · {range.label}</SectionLabel>
@@ -101,8 +101,8 @@ export default function App() {
         </div>
 
         <div>
-          <SectionLabel>Demand signals · all time</SectionLabel>
-          <DemandSignals sig={sig} geo={dash?.counts?.geo ?? null} error={sigErr} onRetry={loadSig} />
+          <SectionLabel>Demand signals · {range.label}</SectionLabel>
+          <DemandSignals sig={rs?.demand ?? null} geo={rs?.counts?.geo ?? null} error={rsErr} onRetry={loadRs} />
         </div>
 
         <div>
@@ -110,12 +110,12 @@ export default function App() {
           <Feed range={range} key={nonce} />
         </div>
 
-        <Insights range={range} key={`ins-${nonce}`} />
+        <Insights range={range} rs={rs} rsErr={rsErr} onRetryRs={loadRs} key={`ins-${nonce}`} />
 
         <PowerUsers range={range} key={`pu-${nonce}`} />
 
         <div>
-          <SectionLabel>Admin data · all</SectionLabel>
+          <SectionLabel>Admin data · {range.label}</SectionLabel>
           <AdminTables d={dash} loading={dashLoading} onRetry={loadDash} />
         </div>
 

@@ -3,18 +3,54 @@
 @tailwind utilities;
 
 @layer base {
+  :root, html.dark {
+    color-scheme: dark;
+    --c-bg: 8 12 20;
+    --c-surface: 15 20 32;
+    --c-surface2: 22 29 46;
+    --c-surface3: 30 39 64;
+    --c-border: 34 45 68;
+    --c-border2: 42 58 88;
+    --c-accent: 79 142 247;
+    --c-green: 34 197 94;
+    --c-amber: 245 158 11;
+    --c-red: 239 68 68;
+    --c-purple: 168 85 247;
+    --c-cyan: 6 182 212;
+    --c-txt: 232 237 245;
+    --c-txt-dim: 138 149 168;
+    --c-txt-muted: 78 90 110;
+  }
+  html.light {
+    color-scheme: light;
+    --c-bg: 244 246 250;
+    --c-surface: 255 255 255;
+    --c-surface2: 238 241 246;
+    --c-surface3: 227 232 240;
+    --c-border: 221 227 236;
+    --c-border2: 201 210 223;
+    --c-accent: 37 99 235;
+    --c-green: 22 163 74;
+    --c-amber: 217 119 6;
+    --c-red: 220 38 38;
+    --c-purple: 147 51 234;
+    --c-cyan: 8 145 178;
+    --c-txt: 15 23 42;
+    --c-txt-dim: 71 85 105;
+    --c-txt-muted: 100 116 139;
+  }
   * { box-sizing: border-box; }
   html, body, #root { min-height: 100%; }
   body {
     margin: 0;
-    background: #080c14;
-    color: #e8edf5;
+    background: rgb(var(--c-bg));
+    color: rgb(var(--c-txt));
     font-family: 'Inter', sans-serif;
     font-size: 14px;
     -webkit-font-smoothing: antialiased;
   }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
-  ::-webkit-scrollbar-thumb { background: #2a3a58; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb { background: rgb(var(--c-border2)); border-radius: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
 }
 

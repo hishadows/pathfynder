@@ -12,13 +12,13 @@ function Card({ label, value, sub, color }: { label: string; value: string; sub:
   )
 }
 
-/** All-time demand signals (not date-filtered). */
+/** Demand signals for the selected date range (from hq_range_stats). */
 export default function DemandSignals({ sig, geo, error, onRetry }: { sig: Sig | null; geo: number | null; error?: boolean; onRetry: () => void }) {
   const n = (v: number | null | undefined) => (v == null ? '—' : Number(v).toLocaleString('en-CA'))
   if (error) return <LoadError onRetry={onRetry} className="card" />
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <Card label="Urgent requests" value={n(sig?.urgent_count)} sub={`${sig?.urgent_pct ?? '—'}% of all requests`} color="#f59e0b" />
+      <Card label="Urgent requests" value={n(sig?.urgent_count)} sub={`${sig?.urgent_pct ?? '—'}% of requests`} color="#f59e0b" />
       <Card label="Airport rides" value={n(sig?.airport_count)} sub="High-value trips" color="#a855f7" />
       <Card label="Daily / recurring" value={n(sig?.daily_count)} sub="Regular commuters" color="#06b6d4" />
       <Card label="Geo-coded requests" value={n(geo)} sub="Have lat/lng coords" color="#22c55e" />
