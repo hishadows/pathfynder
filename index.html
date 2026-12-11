@@ -419,6 +419,11 @@ html.light .live-num,html.light .where-big strong{background:linear-gradient(135
 .day-note b{color:var(--text2)}
 .routes-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:10px}
 .routes-all{font-size:13px;font-weight:600;color:var(--teal);text-decoration:none;white-space:nowrap}
+.pop-section{padding-top:8px;padding-bottom:8px}
+.pop-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.pop-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pop-chips a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:50px;border:1px solid var(--border);background:var(--card2);font-size:13px;font-weight:600;color:var(--text2);text-decoration:none;transition:all .2s}
+.pop-chips a:hover{border-color:var(--teal);color:var(--teal)}
 .route-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(100px,1fr) auto auto;grid-template-areas:"name bar meta link";align-items:center;gap:20px;padding:14px 0;border-top:1px solid var(--border)}
 .route-name{grid-area:name;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:15px;font-weight:600;color:var(--text)}
 .route-arrow{color:var(--teal)}
@@ -725,6 +730,13 @@ html.light .tag-need{color:#B45309}
 </section>
 </div>
 
+<section class="section pop-section" id="popular-routes">
+  <div class="section-inner">
+    <div class="pop-head"><div class="card-h">Popular routes</div><a href="/rides" class="routes-all">All routes →</a></div>
+    <div class="pop-chips"><a href="/rides/niagara-falls-to-st-catharines">Niagara Falls → St. Catharines</a><a href="/rides/brampton-to-niagara-falls">Brampton → Niagara Falls</a><a href="/rides/niagara-falls-to-welland">Niagara Falls → Welland</a><a href="/rides/kitchener-to-brampton">Kitchener → Brampton</a><a href="/rides/niagara-falls-to-brampton">Niagara Falls → Brampton</a><a href="/rides/st-catharines-to-niagara-falls">St. Catharines → Niagara Falls</a><a href="/rides/brampton-to-kitchener">Brampton → Kitchener</a><a href="/rides/welland-to-niagara-falls">Welland → Niagara Falls</a><a href="/rides/windsor-to-toronto">Windsor → Toronto</a><a href="/rides/niagara-falls-to-mississauga">Niagara Falls → Mississauga</a><a href="/rides/st-catharines-to-welland">St. Catharines → Welland</a><a href="/rides/mississauga-to-niagara-falls">Mississauga → Niagara Falls</a></div>
+  </div>
+</section>
+
 <!-- WHY PATHFYNDER — animated slides -->
 <section class="section why-section" id="why-section">
   <div class="section-inner" style="display:flex;flex-direction:column;align-items:center;gap:48px">
@@ -917,6 +929,7 @@ html.light .tag-need{color:#B45309}
     <div class="footer-links">
       <a href="/explore">Explore rides</a>
       <a href="/blog">Blog</a>
+      <a href="/rides">Routes</a>
       <a href="#">Find a Ride</a>
       <a href="#">Post a Ride</a>
       <a href="https://wa.me/916356600421?text=Hi" target="_blank" rel="noopener" aria-label="Chat with Pathfynder on WhatsApp">WhatsApp bot</a>

@@ -1,0 +1,228 @@
+{
+ "generated": "2026-12-11",
+ "note": "posts = ride posts seen on this route (WhatsApp groups + Poparide/Facebook) in the 180 days before 'generated'. Refresh by re-running the query in rides/README.md.",
+ "cities": {
+  "Niagara Falls": {
+   "lat": 43.1066,
+   "lng": -79.0634
+  },
+  "St. Catharines": {
+   "lat": 43.1579,
+   "lng": -79.2441
+  },
+  "Brampton": {
+   "lat": 43.6859,
+   "lng": -79.7599
+  },
+  "Welland": {
+   "lat": 42.9909,
+   "lng": -79.2491
+  },
+  "Kitchener": {
+   "lat": 43.4492,
+   "lng": -80.4877
+  },
+  "Windsor": {
+   "lat": 42.3164,
+   "lng": -83.0383
+  },
+  "Toronto": {
+   "lat": 43.6479,
+   "lng": -79.3836
+  },
+  "Mississauga": {
+   "lat": 43.5891,
+   "lng": -79.6428
+  },
+  "Niagara-on-the-Lake": {
+   "lat": 43.2547,
+   "lng": -79.0709
+  },
+  "Cambridge": {
+   "lat": 43.3589,
+   "lng": -80.3136
+  },
+  "Leamington": {
+   "lat": 42.0531,
+   "lng": -82.5998
+  },
+  "Hamilton": {
+   "lat": 43.2567,
+   "lng": -79.8691
+  },
+  "Brantford": {
+   "lat": 43.1395,
+   "lng": -80.2636
+  },
+  "Barrie": {
+   "lat": 44.3893,
+   "lng": -79.6901
+  },
+  "London": {
+   "lat": 42.985,
+   "lng": -81.2503
+  }
+ },
+ "routes": [
+  {
+   "from": "Niagara Falls",
+   "to": "St. Catharines",
+   "posts": 2948
+  },
+  {
+   "from": "Brampton",
+   "to": "Niagara Falls",
+   "posts": 2921
+  },
+  {
+   "from": "Niagara Falls",
+   "to": "Welland",
+   "posts": 2557
+  },
+  {
+   "from": "Kitchener",
+   "to": "Brampton",
+   "posts": 2469
+  },
+  {
+   "from": "Niagara Falls",
+   "to": "Brampton",
+   "posts": 2413
+  },
+  {
+   "from": "St. Catharines",
+   "to": "Niagara Falls",
+   "posts": 2331
+  },
+  {
+   "from": "Brampton",
+   "to": "Kitchener",
+   "posts": 2286
+  },
+  {
+   "from": "Welland",
+   "to": "Niagara Falls",
+   "posts": 2103
+  },
+  {
+   "from": "Windsor",
+   "to": "Toronto",
+   "posts": 1181
+  },
+  {
+   "from": "Niagara Falls",
+   "to": "Mississauga",
+   "posts": 1104
+  },
+  {
+   "from": "St. Catharines",
+   "to": "Welland",
+   "posts": 1102
+  },
+  {
+   "from": "Mississauga",
+   "to": "Niagara Falls",
+   "posts": 1060
+  },
+  {
+   "from": "Welland",
+   "to": "St. Catharines",
+   "posts": 994
+  },
+  {
+   "from": "Niagara Falls",
+   "to": "Niagara-on-the-Lake",
+   "posts": 831
+  },
+  {
+   "from": "Cambridge",
+   "to": "Brampton",
+   "posts": 761
+  },
+  {
+   "from": "Leamington",
+   "to": "Windsor",
+   "posts": 713
+  },
+  {
+   "from": "Hamilton",
+   "to": "Brantford",
+   "posts": 692
+  },
+  {
+   "from": "Brantford",
+   "to": "Hamilton",
+   "posts": 688
+  },
+  {
+   "from": "Brampton",
+   "to": "Cambridge",
+   "posts": 626
+  },
+  {
+   "from": "Niagara-on-the-Lake",
+   "to": "Niagara Falls",
+   "posts": 584
+  },
+  {
+   "from": "Windsor",
+   "to": "Leamington",
+   "posts": 573
+  },
+  {
+   "from": "Brantford",
+   "to": "Brampton",
+   "posts": 534
+  },
+  {
+   "from": "Hamilton",
+   "to": "Niagara Falls",
+   "posts": 526
+  },
+  {
+   "from": "St. Catharines",
+   "to": "Brampton",
+   "posts": 476
+  },
+  {
+   "from": "Mississauga",
+   "to": "Kitchener",
+   "posts": 458
+  },
+  {
+   "from": "Kitchener",
+   "to": "Mississauga",
+   "posts": 447
+  },
+  {
+   "from": "Brampton",
+   "to": "Brantford",
+   "posts": 432
+  },
+  {
+   "from": "Barrie",
+   "to": "Brampton",
+   "posts": 394
+  },
+  {
+   "from": "Toronto",
+   "to": "Niagara Falls",
+   "posts": 248
+  },
+  {
+   "from": "Toronto",
+   "to": "Windsor",
+   "posts": 233
+  },
+  {
+   "from": "Niagara Falls",
+   "to": "Toronto",
+   "posts": 209
+  },
+  {
+   "from": "London",
+   "to": "Toronto",
+   "posts": 202
+  }
+ ]
+}
