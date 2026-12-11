@@ -3,3 +3,4 @@ Allow: /
 Disallow: /m/
 Disallow: /j/
 Sitemap: https://www.pathfynder.ca/sitemap.xml
+Sitemap: https://www.pathfynder.ca/blog/news-sitemap.xml

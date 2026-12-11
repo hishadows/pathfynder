@@ -344,6 +344,8 @@ html.light #ontario-map{opacity:0.10}
 .nav-right{display:flex;align-items:center;gap:10px}
 .nav-right .theme-toggle{margin-left:2px}
 .nav-explore{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:50px;background:linear-gradient(135deg,var(--teal),var(--teal2));color:#07090F;font-size:13px;font-weight:700;text-decoration:none;font-family:'Inter',sans-serif;white-space:nowrap;transition:all .2s}
+.nav-blog{font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;padding:6px 4px;font-family:'Inter',sans-serif}
+.nav-blog:hover{color:var(--teal)}
 .nav-explore:hover{box-shadow:0 0 24px rgba(0,212,170,0.35);transform:translateY(-1px)}
 .btn-xl{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:18px 40px;font-size:17px;box-shadow:0 8px 32px rgba(0,212,170,0.28)}
 .btn-tg-outline{display:inline-flex;align-items:center;gap:8px}
@@ -435,6 +437,7 @@ html.light .tag-need{color:#B45309}
 @media(max-width:768px){
   .nav-right{gap:6px}
   .nav-explore{padding:7px 13px;font-size:12px}
+  .nav-blog{font-size:12px}
   .m-sticky{display:block}
   footer{padding-bottom:120px}
   .live-inner{padding:16px 16px 0}
@@ -487,6 +490,7 @@ html.light .tag-need{color:#B45309}
     <span class="logo-name">Path<em>fynder</em></span>
   </a>
   <div class="nav-right">
+  <a href="/blog" class="nav-blog">Blog</a>
   <a href="/explore" class="nav-explore">Explore rides</a>
   <a href="https://t.me/PathfynderBot" class="nav-cta" target="_blank" aria-label="Join on Telegram">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.18 13.946l-2.96-.924c-.643-.203-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.968.613z"/></svg>
@@ -912,6 +916,7 @@ html.light .tag-need{color:#B45309}
     </div>
     <div class="footer-links">
       <a href="/explore">Explore rides</a>
+      <a href="/blog">Blog</a>
       <a href="#">Find a Ride</a>
       <a href="#">Post a Ride</a>
       <a href="https://wa.me/916356600421?text=Hi" target="_blank" rel="noopener" aria-label="Chat with Pathfynder on WhatsApp">WhatsApp bot</a>
