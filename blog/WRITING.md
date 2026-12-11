@@ -41,10 +41,10 @@ Indian / South Asian community members and international students in Ontario (GT
 - 1-3 internal links (`/explore`, other blog posts as `/blog/<slug>`) when relevant.
 
 ## Images (optional cover)
-Only use Wikimedia Commons, Unsplash or Pexels. For Commons, open the file page and check the license (public domain, CC0, CC BY, CC BY-SA are fine). Use the direct `https://upload.wikimedia.org/...` URL and give the exact credit, license and a `credit_url` to the file page. For Unsplash or Pexels credit the photographer. Never hotlink photos from news sites. If no fitting image can be verified, leave the cover out.
+Only use Wikimedia Commons, Unsplash or Pexels. For Commons, find the file via web search, open its file page with WebFetch (the shell cannot reach Wikimedia, YouTube or most sites; always use WebSearch/WebFetch, never curl) and check the license (public domain, CC0, CC BY, CC BY-SA are fine). Use the direct `https://upload.wikimedia.org/...` URL and give the exact credit, license and a `credit_url` to the file page. For Unsplash or Pexels credit the photographer. Never hotlink photos from news sites. If no fitting image can be verified, leave the cover out.
 
 ## Video (optional)
-Only a YouTube video from the news outlet's own channel or an official channel (CBC News, CTV News, CityNews, Global News, IRCC / Government of Canada) that is actually about the story, found via web search. Verify the id by fetching `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<id>&format=json`: it must return 200 and show the expected channel. If it cannot be verified, skip the video.
+Only a YouTube video from the news outlet's own channel or an official channel (CBC News, CTV News, CityNews, Global News, IRCC / Government of Canada) that is actually about the story, found via web search. Verify it by opening the `youtube.com/watch?v=<id>` URL from the search results with WebFetch: the page must load and show the expected channel and topic. (If WebFetch refuses, try the oEmbed URL `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<id>&format=json`.) If it cannot be verified, skip the video.
 
 ## File format
 `blog/posts/YYYY-MM-DD-slug.md`: YAML front matter, then the Markdown body.
