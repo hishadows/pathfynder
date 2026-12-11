@@ -149,3 +149,4 @@ One task per session. Status: todo / done / parked.
 - 2026-12-10 — /admin platform filter (All/WhatsApp/Facebook/Poparide, multi-select, ?p=) + Facebook/Poparide data from muse_ride_posts (hq_insights_v2, get_feed_v2, single-platform all-time caches). Poparide time = fetched_at. Open: live check.
 - 2026-12-10 — /admin installable as "Pathy HQ" (own manifest scoped to /admin, dark navy icon with HQ badge). Open: add to home screen on phone and check icon/name.
 - 2026-12-11 — SEO blog (/blog) + daily writer guide (blog/WRITING.md); first post on the Dec 9 Express Entry draw. Open: cover images/videos untested live (sandbox blocked Wikimedia/YouTube); route landing pages (BlaBlaCar/Poparide style) proposed next.
+- 2026-12-11 — Route landing pages (/rides) built; open: live check of the Live rides block on deploy, regenerate rides/routes.json monthly, submit new sitemap URLs in Search Console.

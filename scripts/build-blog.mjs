@@ -35,6 +35,14 @@ const isoDT = (s) => `${s}T08:00:00-05:00`;
 const wordCount = (md) => (md.replace(/[#>*_`\[\]()!-]/g, ' ').match(/\S+/g) || []).length;
 const readMins = (md) => Math.max(1, Math.ceil(wordCount(md) / 200));
 const str = (v) => typeof v === 'string' && v.trim().length > 0;
+// Top 4 routes by posts (rides/routes.json) for the "Popular routes" row on post pages
+const routeSlugOf = (n) => String(n).toLowerCase().replace(/\./g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const TOP_ROUTES = (() => {
+  try {
+    const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'rides', 'routes.json'), 'utf8'));
+    return [...d.routes].sort((a, b) => b.posts - a.posts).slice(0, 4);
+  } catch { return []; }
+})();
 
 // ---------- markdown (raw HTML disabled) ----------
 const marked = new Marked({
@@ -208,6 +216,9 @@ h1{font-size:28px;line-height:1.2;margin:12px 0 8px;letter-spacing:-.3px}
 .card .t{font-weight:700;font-size:16px;line-height:1.3;margin:4px 0 2px}
 .card .d{font-size:14px;color:var(--sec);line-height:1.4;margin:0}
 .card .m{font-size:12.5px;color:var(--sec)}
+.rt-links{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.rt-links a{display:inline-block;background:var(--card);border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:14.5px;padding:8px 14px;border-radius:999px}
+.rt-links a:hover{border-color:var(--accent)}
 .lead{color:var(--sec);margin:0 0 20px}
 .empty{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--sec)}
 .ftr{background:var(--card);border-top:1px solid var(--line);color:var(--sec);font-size:13px}
@@ -278,6 +289,7 @@ function renderPost(p, all) {
   const sources = `<section class="sources"><h2>Sources</h2><ol>${p.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a> <span class="pub">&mdash; ${esc(s.publisher)}${s.date ? `, ${fmtDate(s.date)}` : ''}</span></li>`).join('')}</ol></section>`;
   const more = all.filter((x) => x.slug !== p.slug).slice(0, 3);
   const moreHtml = more.length ? `<section class="more"><h2>More from the blog</h2><div class="cards">${more.map(cardHtml).join('')}</div></section>` : '';
+  const routesHtml = TOP_ROUTES.length ? `<section class="more"><h2>Popular routes</h2><ul class="rt-links">${TOP_ROUTES.map((r) => `<li><a href="/rides/${routeSlugOf(r.from)}-to-${routeSlugOf(r.to)}">${esc(r.from)} to ${esc(r.to)}</a></li>`).join('')}</ul></section>` : '';
   const extra = `<meta property="article:published_time" content="${isoDT(p.date)}">\n${p.updated ? `<meta property="article:modified_time" content="${isoDT(p.updated)}">\n` : ''}<meta property="article:section" content="${esc(p.category)}">\n`;
   return `${head({ title: `${p.title} | Pathfynder`, description: p.description, canonical: url, image, type: 'article', extra, ld })}
 <body>
@@ -294,6 +306,7 @@ ${sources}
 </article>
 <aside class="cta"><h2>Travelling in Ontario?</h2><p>Find or share a ride on Pathfynder.</p><a class="btn" href="/explore">Find or share a ride</a></aside>
 ${moreHtml}
+${routesHtml}
 </main>
 ${footer()}
 <script>${VIDEO_JS}</script>
