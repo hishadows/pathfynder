@@ -3,6 +3,8 @@
   "private": true,
   "description": "Root package only so Vercel installs the dependency used by api/og.mjs (link-preview images). The pages themselves are plain HTML.",
   "dependencies": {
-    "@vercel/og": "0.8.5"
+    "@vercel/og": "0.8.5",
+    "marked": "18.4.1",
+    "yaml": "2.9.1"
   }
 }
