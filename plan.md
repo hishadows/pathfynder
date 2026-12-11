@@ -150,3 +150,4 @@ One task per session. Status: todo / done / parked.
 - 2026-12-10 — /admin installable as "Pathy HQ" (own manifest scoped to /admin, dark navy icon with HQ badge). Open: add to home screen on phone and check icon/name.
 - 2026-12-11 — SEO blog (/blog) + daily writer guide (blog/WRITING.md); first post on the Dec 9 Express Entry draw. Open: cover images/videos untested live (sandbox blocked Wikimedia/YouTube); route landing pages (BlaBlaCar/Poparide style) proposed next.
 - 2026-12-11 — Route landing pages (/rides) built; open: live check of the Live rides block on deploy, regenerate rides/routes.json monthly, submit new sitemap URLs in Search Console.
+- 2026-12-11 — Blog Gen Z redesign + `tldr` field (index, post pages, share bar); route-page live-rides error message fixed. Open: check on a real phone (share bar, native share, copy) and with a real Wikimedia cover once deployed.

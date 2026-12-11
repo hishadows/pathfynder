@@ -179,6 +179,7 @@ function today(){var p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toront
 function dayLabel(s){var d=new Date(s+'T00:00:00'),t=new Date(NOW);t.setHours(0,0,0,0);var diff=Math.round((d-t)/864e5);if(diff===0)return'Today';if(diff===1)return'Tomorrow';return d.toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'})}
 function fmtTime(t){var p=String(t).split(':').map(Number),h=p[0],m=p[1],ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap}
 function cmp(a,b){if(a.ride_date!==b.ride_date){if(a.ride_date==null)return 1;if(b.ride_date==null)return-1;return a.ride_date<b.ride_date?-1:1}var x=a.ride_time,y=b.ride_time;if(x===y)return 0;if(x==null)return 1;if(y==null)return-1;return x<y?-1:1}
+function fail(){box.innerHTML='<p class="empty">Couldn\\u2019t load live rides right now \\u2014 tap See rides now to search on Explore.</p>'}
 function empty(){box.innerHTML='<p class="empty">No rides posted yet today \\u2014 check <a href="'+esc(C.href)+'">Explore</a> or post your trip.</p>'}
 function render(rows){
   var t=today();
@@ -198,8 +199,8 @@ try{
   fetch(C.url+'/rest/v1/rpc/explore_search',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.key,Authorization:'Bearer '+C.key},body:JSON.stringify(body)})
     .then(function(res){if(!res.ok)throw new Error('http '+res.status);return res.json()})
     .then(function(rows){render(Array.isArray(rows)?rows:[])})
-    .catch(function(){empty()});
-}catch(e){empty()}
+    .catch(function(){fail()});
+}catch(e){fail()}
 })();`;
 }
 
