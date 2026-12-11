@@ -29,6 +29,9 @@ Indian / South Asian community members and international students in Ontario (GT
 - No phone numbers anywhere (the build rejects them).
 - Add inline links to sources in the body. End the body with a short practical takeaway.
 - Add 2-4 FAQ entries phrased like real search questions.
+- Add a `tldr`: 3 punchy bullets (2-4 allowed), plain language, each at most 140 characters, with the key facts and what to do. No emojis needed, no clickbait, no phone numbers.
+- Tone: friendly, direct, a bit Gen Z but never cringe or slangy when stating facts. No emojis in body text (the page design adds its own).
+- Wrap the few key numbers or dates in **bold** (the page highlights them). Do not bold whole sentences.
 - Mention Pathfynder only where it fits naturally (for example travel stories, linking to `/explore`). Never force it.
 - Length about 600-1000 words, with H2/H3 headings. Do not use an H1 (the title is the H1). No raw HTML and no images in the body (HTML is escaped).
 - Add a short "this is general information, not legal advice" note on immigration or legal topics.
@@ -73,6 +76,10 @@ sources:                # required, at least 2, http(s)
     publisher: "CBC News"
     url: https://...
     date: 2026-12-10
+tldr:                   # recommended, 2-4 short bullets (3 is ideal), each at most 140 chars, no phone numbers
+  - "..."
+  - "..."
+  - "..."
 faq:                    # optional, 2-4 entries
   - q: "..."
     a: "..."

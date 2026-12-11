@@ -21,6 +21,10 @@ sources:
   - title: "Canadian Experience Class: Who can apply"
     publisher: "Government of Canada (IRCC)"
     url: https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/eligibility/canadian-experience-class.html
+tldr:
+  - "IRCC invited 6,000 Canadian Experience Class candidates on December 9, 2026, with a minimum CRS score of 550."
+  - "The cut-off was 31 points higher than the October 15 CEC draw (519), and a new Labour Market Integration Factor took effect on November 3."
+  - "Check your Express Entry account and email for an invitation, and confirm you meet the CEC work and language requirements."
 faq:
   - q: "What was the CRS cut-off in the December 9, 2026 Express Entry draw?"
     a: "The minimum Comprehensive Ranking System (CRS) score was 550. IRCC issued 6,000 invitations to apply to Canadian Experience Class candidates."
