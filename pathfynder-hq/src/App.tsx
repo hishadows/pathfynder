@@ -20,7 +20,7 @@ export default function App() {
   const [authed, setAuthed] = useState(() => {
     try { return !!sessionStorage.getItem('hq_pass') } catch { return false }
   })
-  const [range, setRange] = useState<Range>(PRESETS[2].make()) // default: last 30 days
+  const [range, setRange] = useState<Range>(PRESETS.find((p) => p.key === '30d')!.make()) // default: last 30 days
   const [activePreset, setActivePreset] = useState('30d')
   const [nonce, setNonce] = useState(0) // bump to force refresh
   const [tab, setTabState] = useState<TabKey>(readTab)

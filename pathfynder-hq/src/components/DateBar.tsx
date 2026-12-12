@@ -6,6 +6,7 @@ export const FIRST_DAY = '2026-06-05' // earliest message in the dataset
 
 export const PRESETS: { key: string; label: string; make: () => Range }[] = [
   { key: 'today', label: 'Today', make: () => ({ start: torontoToday(), end: torontoToday(), label: 'Today' }) },
+  { key: 'yesterday', label: 'Yesterday', make: () => ({ start: torontoDaysAgo(1), end: torontoDaysAgo(1), label: 'Yesterday' }) },
   { key: '7d', label: '7d', make: () => ({ start: torontoDaysAgo(6), end: torontoToday(), label: 'Last 7 days' }) },
   { key: '30d', label: '30d', make: () => ({ start: torontoDaysAgo(29), end: torontoToday(), label: 'Last 30 days' }) },
   { key: 'all', label: 'All', make: () => ({ start: FIRST_DAY, end: torontoToday(), label: 'All time' }) },
