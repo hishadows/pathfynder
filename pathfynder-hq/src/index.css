@@ -70,3 +70,49 @@
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ---- Gate (login screen) ---- */
+.gate-blob { position: absolute; border-radius: 9999px; filter: blur(70px); opacity: .5; will-change: transform; }
+.light .gate-blob { opacity: .22; }
+.gate-blob-a { animation: gate-drift-a 16s ease-in-out infinite alternate; }
+.gate-blob-b { animation: gate-drift-b 20s ease-in-out infinite alternate; }
+.gate-blob-c { animation: gate-drift-c 24s ease-in-out infinite alternate; }
+@keyframes gate-drift-a { to { transform: translate(18vw, 14vh) scale(1.15); } }
+@keyframes gate-drift-b { to { transform: translate(-16vw, -10vh) scale(1.2); } }
+@keyframes gate-drift-c { to { transform: translate(-10vw, 16vh) scale(.9); } }
+
+.gate-road { stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: gate-draw 3.2s ease-out .2s forwards; }
+@keyframes gate-draw { to { stroke-dashoffset: 0; } }
+
+.gate-enter { animation: gate-enter .5s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes gate-enter { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+.gate-shake-a { animation: gate-shake-a .4s ease-in-out; }
+.gate-shake-b { animation: gate-shake-b .4s ease-in-out; }
+@keyframes gate-shake-a { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+@keyframes gate-shake-b { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-9px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+
+.gate-bob { animation: gate-bob 3.4s ease-in-out infinite; }
+@keyframes gate-bob { 0%,100% { transform: translateY(0); } 12% { transform: translateY(-6px); } 24% { transform: translateY(0); } 32% { transform: translateY(-2px); } 40% { transform: translateY(0); } }
+
+.gate-field { background: rgb(var(--c-surface2)); border: 1px solid rgb(var(--c-border2)); transition: box-shadow .2s, border-color .2s; }
+.gate-field:focus-within { border-color: #A855F7; box-shadow: 0 0 0 3px rgba(168,85,247,.28), 0 0 18px rgba(236,72,153,.25); }
+.gate-field-err, .gate-field-err:focus-within { border-color: rgb(var(--c-red)); box-shadow: 0 0 0 3px rgb(var(--c-red) / .2); }
+
+.gate-btn { background-image: linear-gradient(90deg, #8B5CF6, #D946EF 60%, #EC4899); transition: transform .12s, opacity .2s, box-shadow .2s; box-shadow: 0 8px 20px -8px rgba(217,70,239,.6); }
+.gate-btn:active:not(:disabled) { transform: scale(.97); }
+
+.gate-car { position: absolute; top: 6px; left: 0; font-size: 18px; animation: gate-car .9s ease-in forwards; }
+@keyframes gate-car { from { transform: translateX(-30px); } to { transform: translateX(400px); } }
+
+.gate-confetti { position: absolute; left: 50%; top: 50%; width: 7px; height: 11px; border-radius: 2px; opacity: 0; animation: gate-confetti 1s cubic-bezier(.15,.7,.3,1) var(--dl) forwards; }
+@keyframes gate-confetti {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(0); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-blob, .gate-road, .gate-enter, .gate-shake-a, .gate-shake-b, .gate-bob, .gate-car, .gate-confetti { animation: none !important; }
+  .gate-road { stroke-dashoffset: 0; }
+  .gate-car, .gate-confetti { display: none; }
+}
