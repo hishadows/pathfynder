@@ -7,6 +7,7 @@ import Overview from './pages/Overview'
 import Demand from './pages/Demand'
 import Supply from './pages/Supply'
 import Activity from './pages/Activity'
+import Timeline from './pages/Timeline'
 import { useHqData } from './lib/useHqData'
 import type { Range } from './lib/range'
 import { normalizePlatforms, readPlatformsFromUrl, writePlatformsToUrl, type Platform } from './lib/platforms'
@@ -68,13 +69,14 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header onRefresh={() => setNonce((n) => n + 1)} refreshing={refreshing} />
-      <DateBar range={range} activePreset={activePreset} onPreset={onPreset} onCustom={onCustom} platforms={platforms} onPlatform={onPlatform} />
+      <DateBar range={range} activePreset={activePreset} onPreset={onPreset} onCustom={onCustom} platforms={platforms} onPlatform={onPlatform} platformsOnly={tab === 'timeline'} />
       <main className="px-4 md:px-6 pt-4 pb-28 md:pb-10 flex flex-col gap-4 max-w-[1400px] w-full mx-auto">
         <TopTabs tab={tab} onTab={setTab} />
         {tab === 'overview' && <Overview d={d} />}
         {tab === 'demand' && <Demand d={d} />}
         {tab === 'supply' && <Supply d={d} />}
         {tab === 'activity' && <Activity d={d} range={range} nonce={nonce} />}
+        {tab === 'timeline' && <Timeline platforms={platforms} nonce={nonce} />}
         <footer className="text-center text-[11px] text-txt-muted pt-4">
           Pathy HQ · times shown in America/Toronto · data stored UTC
         </footer>

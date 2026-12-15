@@ -153,3 +153,4 @@ One task per session. Status: todo / done / parked.
 - 2026-12-11 — Blog Gen Z redesign + `tldr` field (index, post pages, share bar); route-page live-rides error message fixed. Open: check on a real phone (share bar, native share, copy) and with a real Wikimedia cover once deployed.
 - 2026-12-12 — Pathy HQ login page redesign (fun/modern, real logo, light/dark). Auth logic untouched. Checked with Playwright iPhone 13 screenshots (light, dark, wrong, success). Open: not yet seen on a real iPhone.
 - 2026-12-12 — HQ date filter "Yesterday" preset added (compares vs the day before). Build passes.
+- 2026-12-15 — Pathy HQ Timeline tab: every ride request with exact arrival time (h:mm:ss, Toronto), live clock, single-day picker, comparison vs the day before (same clock time when viewing today), hour-by-hour chart, Passenger/Driver filter, 15s live refresh. No phone numbers. Open: check with the real passphrase on a phone.

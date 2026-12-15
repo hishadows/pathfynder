@@ -214,3 +214,24 @@ export async function fetchInsights(startDay: string, endDay: string, platforms:
     } as InsightsData
   })
 }
+
+// ── hq_timeline (passphrase-checked): one row per request for a Toronto day; no phone, no message text ──
+export interface TimelineRow {
+  id: number
+  type: string | null
+  msg_ts: string
+  platform: Platform
+  sender_name: string | null
+  pickup_label: string | null
+  dropoff_label: string | null
+  group_name: string | null
+}
+
+export async function fetchTimeline(day: string, platforms: Platform[]): Promise<TimelineRow[]> {
+  return withRetry(async () => {
+    const { startUtc, endUtc } = torontoRangeToUtc(day, day)
+    const { data, error } = await supabase.rpc('hq_timeline', { p_start: startUtc, p_end: endUtc, p_pass: getPass(), p_platforms: platformsArg(platforms) })
+    if (error) { handleUnauthorized(error); throw error }
+    return (data ?? []) as TimelineRow[]
+  })
+}
