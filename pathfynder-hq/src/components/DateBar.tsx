@@ -16,13 +16,14 @@ const chipOn = 'bg-accent border-accent text-white'
 const chipOff = 'bg-surface border-border text-txt-dim hover:border-border2'
 const input = 'bg-surface border border-border rounded-xl px-3 py-2 text-[13px] text-txt outline-none focus:border-accent min-w-0 w-full'
 
-export default function DateBar({ range, activePreset, onPreset, onCustom, platforms, onPlatform }: {
+export default function DateBar({ range, activePreset, onPreset, onCustom, platforms, onPlatform, platformsOnly = false }: {
   range: Range
   activePreset: string
   onPreset: (key: string) => void
   onCustom: (start: string, end: string) => void
   platforms: Platform[]
   onPlatform: (key: Platform | null) => void
+  platformsOnly?: boolean
 }) {
   const today = torontoToday()
   const n = dayCount(range.start, range.end)
@@ -30,7 +31,7 @@ export default function DateBar({ range, activePreset, onPreset, onCustom, platf
   return (
     <div className="sticky top-12 z-40 bg-bg/95 backdrop-blur border-b border-border">
       <div className="max-w-[1400px] mx-auto px-4 md:px-6 py-2.5 flex flex-col gap-2.5">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        {!platformsOnly && <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
           {PRESETS.map((p) => (
             <button key={p.key} onClick={() => onPreset(p.key)} className={`chip ${activePreset === p.key ? chipOn : chipOff}`}>{p.label}</button>
           ))}
@@ -38,8 +39,8 @@ export default function DateBar({ range, activePreset, onPreset, onCustom, platf
           {activePreset !== 'all' && (
             <span className="hidden md:block ml-auto pl-2 text-[11px] text-txt-muted whitespace-nowrap">{caption}</span>
           )}
-        </div>
-        {activePreset !== 'all' && <div className="md:hidden -mt-1 text-[11px] text-txt-muted">{caption}</div>}
+        </div>}
+        {!platformsOnly && activePreset !== 'all' && <div className="md:hidden -mt-1 text-[11px] text-txt-muted">{caption}</div>}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label="Platforms">
           <button onClick={() => onPlatform(null)} aria-pressed={!platforms.length} className={`chip !px-3 ${!platforms.length ? chipOn : chipOff}`}>All</button>
           {PLATFORMS.map((p) => {
@@ -53,7 +54,7 @@ export default function DateBar({ range, activePreset, onPreset, onCustom, platf
             )
           })}
         </div>
-        {activePreset === 'custom' && (
+        {!platformsOnly && activePreset === 'custom' && (
           <div className="grid grid-cols-2 gap-2 md:max-w-md">
             <label className="flex flex-col gap-1 text-[11px] text-txt-muted">From
               <input type="date" value={range.start} max={today} min={FIRST_DAY} onChange={(e) => e.target.value && onCustom(e.target.value, range.end)} className={input} />

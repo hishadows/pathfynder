@@ -33,6 +33,8 @@ and raise `unauthorized` without it. The passphrase is kept in `sessionStorage` 
 - **Ride feed** — Live (auto-refresh 15s), Today, Past (uses date filter). Search + type filter,
   server-side pagination, tap any card for full per-person detail (phone→WhatsApp link, group,
   route, ride date/time, priority, geo status, raw message).
+- **Timeline** — live Toronto clock, single-day picker, today-vs-yesterday (same time of day) comparison,
+  hour-by-hour chart and a second-precision request list with gaps (no phone numbers). Auto-refresh 15s on today.
 - **Insights** — daily volume trend, top corridors, busiest groups.
 
 ## Backend (already applied to Supabase)

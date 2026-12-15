@@ -1,10 +1,11 @@
-export type TabKey = 'overview' | 'demand' | 'supply' | 'activity'
+export type TabKey = 'overview' | 'demand' | 'supply' | 'activity' | 'timeline'
 
 export const TABS: { key: TabKey; label: string }[] = [
   { key: 'overview', label: 'Overview' },
   { key: 'demand', label: 'Demand' },
   { key: 'supply', label: 'Supply' },
   { key: 'activity', label: 'Activity' },
+  { key: 'timeline', label: 'Timeline' },
 ]
 
 const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
@@ -16,6 +17,7 @@ function Icon({ k }: { k: TabKey }) {
       {k === 'demand' && <><path d="M3 17l6-6 4 4 8-8" /><path d="M15 7h6v6" /></>}
       {k === 'supply' && <><path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16" /><rect x="3" y="16" width="18" height="4" rx="1.5" /><circle cx="7.5" cy="18" r=".6" /><circle cx="16.5" cy="18" r=".6" /></>}
       {k === 'activity' && <path d="M3 12h4l3-8 4 16 3-8h4" />}
+      {k === 'timeline' && <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>}
     </svg>
   )
 }
@@ -23,7 +25,7 @@ function Icon({ k }: { k: TabKey }) {
 /** Fixed bottom bar on phones. */
 export function BottomTabs({ tab, onTab }: { tab: TabKey; onTab: (t: TabKey) => void }) {
   return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-surface border-t border-border grid grid-cols-4"
+    <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-surface border-t border-border grid grid-cols-5"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} aria-label="Sections">
       {TABS.map((t) => (
         <button key={t.key} onClick={() => onTab(t.key)} aria-current={tab === t.key ? 'page' : undefined}
