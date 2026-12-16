@@ -131,34 +131,119 @@ function Compare({ cur, prev, isToday, nowSod, day }: { cur: Row[]; prev: Row[];
   )
 }
 
-function HourChart({ cur, prev, isToday, nowHour }: { cur: Row[]; prev: Row[]; isToday: boolean; nowHour: number }) {
-  const { a, b, max } = useMemo(() => {
-    const a = Array(24).fill(0), b = Array(24).fill(0)
-    cur.forEach((r) => a[r.hour]++)
+const hr12 = (h: number) => `${h % 12 || 12} ${h % 24 < 12 ? 'AM' : 'PM'}`
+const hrRange = (h: number) => `${hr12(h)} – ${hr12(h + 1)}`
+const hrTick = (h: number) => (h % 6 === 0 ? `${h % 12 || 12}${h < 12 ? 'a' : 'p'}` : String(h % 12 || 12))
+
+function HourChart({ cur, prev, isToday, nowHour, nowSod }: { cur: Row[]; prev: Row[]; isToday: boolean; nowHour: number; nowSod: number }) {
+  const { a, b, pa, dr, max } = useMemo(() => {
+    const a: number[] = Array(24).fill(0), b: number[] = Array(24).fill(0), pa: number[] = Array(24).fill(0), dr: number[] = Array(24).fill(0)
+    cur.forEach((r) => { a[r.hour]++; if (r.role === 'passenger') pa[r.hour]++; else if (r.role === 'driver') dr[r.hour]++ })
     prev.forEach((r) => b[r.hour]++)
-    return { a, b, max: Math.max(1, ...a, ...b) }
+    return { a, b, pa, dr, max: Math.max(1, ...a, ...b) }
   }, [cur, prev])
+  const [hover, setHover] = useState<number | null>(null)
+  const [sel, setSel] = useState<number | null>(null)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const off = (e: PointerEvent) => { if (box.current && !box.current.contains(e.target as Node)) setSel(null) }
+    document.addEventListener('pointerdown', off)
+    return () => document.removeEventListener('pointerdown', off)
+  }, [])
+  const active = hover ?? sel
+  const future = (h: number) => isToday && h > nowHour
+  const curWord = isToday ? 'today' : 'selected day', prevWord = isToday ? 'yesterday' : 'previous day'
+
+  const peak = (arr: number[], upTo = 23) => {
+    let best = -1
+    for (let h = 0; h <= upTo; h++) if (arr[h] > 0 && (best < 0 || arr[h] > arr[best])) best = h
+    return best
+  }
+  const bc = peak(a, isToday ? nowHour : 23), bp = peak(b)
+  const bpp = peak(pa, isToday ? nowHour : 23)
+  const passed = isToday ? nowHour : 24
+  let qh = -1, zeros = 0
+  for (let h = 0; h < passed; h++) { if (a[h] === 0) zeros++; else if (qh < 0 || a[h] < a[qh]) qh = h }
+  const sameSoFar = prev.filter((r) => r.hour === nowHour && r.sod <= nowSod).length
+
+  const tile = (label: string, value: string, sub?: React.ReactNode) => (
+    <div className="rounded-xl bg-surface2 px-3 py-2.5 min-w-0">
+      <div className="text-[11px] text-txt-muted truncate">{label}</div>
+      <div className="num text-[17px] mt-1 whitespace-nowrap">{value}</div>
+      <div className="text-[11px] text-txt-muted mt-0.5 min-h-[16px]">{sub}</div>
+    </div>
+  )
+
+  let info: React.ReactNode = 'Tap or hover an hour for details'
+  if (active != null) {
+    const h = active
+    info = (
+      <span className="block">
+        <b className="text-txt font-semibold">{hrRange(h)}</b>
+        {' · '}{future(h) ? `not yet ${curWord}` : <><b className="text-txt font-semibold">{n0(a[h])}</b> {curWord} ({n0(pa[h])} passengers, {n0(dr[h])} drivers)</>}
+        {' · '}<b className="text-txt font-semibold">{n0(b[h])}</b> {prevWord}
+        {!future(h) && (b[h] === 0 && a[h] > 0 ? <span className="text-green font-semibold"> ▲ new</span> : <> <Delta cur={a[h]} prev={b[h]} /></>)}
+      </span>
+    )
+  }
+
   return (
     <Card title="By hour" right={
-      <span className="flex items-center gap-3">
-        <span className="flex items-center gap-1"><i className="w-2 h-2 rounded-sm bg-accent inline-block" />Selected</span>
-        <span className="flex items-center gap-1"><i className="w-2 h-2 rounded-sm bg-border2 inline-block" />Previous</span>
+      <span className="flex items-center gap-2.5">
+        <span className="flex items-center gap-1"><i className="w-2 h-2 rounded-sm bg-accent inline-block" />Pass.</span>
+        <span className="flex items-center gap-1"><i className="w-2 h-2 rounded-sm bg-purple inline-block" />Driver</span>
+        <span className="flex items-center gap-1"><i className="w-2 h-2 rounded-sm bg-txt-muted/30 inline-block" />Prev</span>
       </span>
     }>
-      <div className="flex items-end gap-[2px] h-[130px]" role="img" aria-label="Requests per hour, selected day vs previous day">
-        {a.map((v, h) => (
-          <div key={h} className="flex-1 min-w-0 h-full flex items-end justify-center gap-px" title={`${h}:00  ${v} vs ${b[h]}`}>
-            <div className={`flex-1 rounded-t-sm bg-border2`} style={{ height: `${(b[h] / max) * 100}%` }} />
-            <div className={`flex-1 rounded-t-sm ${isToday && h > nowHour ? 'bg-transparent' : 'bg-accent'}`} style={{ height: `${(v / max) * 100}%` }} />
-          </div>
-        ))}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4">
+        {tile(isToday ? 'Busiest hour so far' : 'Busiest hour', bc < 0 ? '—' : hrRange(bc), bc < 0 ? undefined : `${n0(a[bc])} request${a[bc] === 1 ? '' : 's'}`)}
+        {tile(isToday ? 'Busiest yesterday' : 'Busiest prev. day', bp < 0 ? '—' : hrRange(bp), bp < 0 ? undefined : `${n0(b[bp])} request${b[bp] === 1 ? '' : 's'}`)}
+        {isToday
+          ? tile('This hour vs yesterday', `${n0(a[nowHour])} vs ${n0(sameSoFar)}`, (
+            <span className="block leading-4">
+              {sameSoFar === 0 && a[nowHour] > 0 ? <span className="text-green font-semibold">▲ new</span> : <Delta cur={a[nowHour]} prev={sameSoFar} />}
+              <span className="block">full hour yday: {n0(b[nowHour])}</span>
+            </span>
+          ))
+          : tile('Busiest passenger hour', bpp < 0 ? '—' : hrRange(bpp), bpp < 0 ? undefined : `${n0(pa[bpp])} passengers`)}
+        {tile('Quietest hour', qh < 0 ? '—' : hrRange(qh), qh < 0 ? undefined : `${n0(a[qh])} request${a[qh] === 1 ? '' : 's'}${zeros ? ` · ${zeros}h empty` : ''}`)}
       </div>
-      <div className="flex gap-[2px] mt-1.5">
-        {a.map((_, h) => (
-          <div key={h} className="flex-1 min-w-0 text-center text-[9px] text-txt-muted">{h % 6 === 0 ? (h === 0 ? '12a' : h === 12 ? '12p' : h < 12 ? `${h}a` : `${h - 12}p`) : ''}</div>
-        ))}
+      <div ref={box}>
+        <div className="text-[10px] text-txt-muted mb-1">peak {n0(max)}/h</div>
+        <div className="flex gap-[2px] h-[130px] border-b border-border" role="group" aria-label="Requests per hour, selected day vs previous day">
+          {a.map((v, h) => {
+            const isNow = isToday && h === nowHour
+            return (
+              <button
+                key={h}
+                type="button"
+                aria-pressed={sel === h}
+                aria-label={`${hrRange(h)}: ${future(h) ? 'not yet' : `${v} ${curWord} (${pa[h]} passengers, ${dr[h]} drivers)`}, ${b[h]} ${prevWord}`}
+                onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHover(h) }}
+                onPointerLeave={(e) => { if (e.pointerType === 'mouse') setHover(null) }}
+                onClick={() => setSel((s) => (s === h ? null : h))}
+                className={`relative flex-1 min-w-0 h-full rounded-sm outline-none focus-visible:ring-1 focus-visible:ring-accent transition-opacity ${active != null && active !== h ? 'opacity-40' : ''} ${isNow ? 'border border-dotted border-txt-muted' : ''} ${active === h ? 'bg-surface2' : ''}`}
+              >
+                <span className="absolute inset-x-0 bottom-0 rounded-t-sm bg-txt-muted/30" style={{ height: `${(b[h] / max) * 100}%` }} />
+                {!future(h) && (
+                  <span className="absolute inset-x-[15%] bottom-0 flex flex-col-reverse rounded-t-sm overflow-hidden" style={{ height: `${(v / max) * 100}%` }}>
+                    <span className="bg-accent" style={{ flexGrow: pa[h] }} />
+                    <span className="bg-purple" style={{ flexGrow: dr[h] }} />
+                    <span className="bg-txt-dim" style={{ flexGrow: v - pa[h] - dr[h] }} />
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+        <div className="flex gap-[2px] mt-1.5" aria-hidden="true">
+          {a.map((_, h) => (
+            <div key={h} className={`flex-1 min-w-0 text-center text-[9px] leading-3 whitespace-nowrap ${active === h ? 'text-txt font-semibold' : 'text-txt-muted'}`}>{hrTick(h)}</div>
+          ))}
+        </div>
+        <div className="mt-3 rounded-xl bg-surface2 px-3 py-2 text-[12px] text-txt-muted min-h-[40px] flex items-center" aria-live="polite">{info}</div>
+        {isToday && <div className="text-[10px] text-txt-muted mt-2">Dotted outline = current hour</div>}
       </div>
-      <div className="text-[11px] text-txt-muted mt-2">Peak {n0(max)} / hour</div>
     </Card>
   )
 }
@@ -266,7 +351,7 @@ export default function Timeline({ platforms, nonce }: { platforms: Platform[]; 
       ) : (
         <>
           <Compare cur={cur.rows!} prev={prev.rows!} isToday={isToday} nowSod={nowSod} day={day} />
-          <HourChart cur={cur.rows!} prev={prev.rows!} isToday={isToday} nowHour={Math.floor(nowSod / 3600)} />
+          <HourChart cur={cur.rows!} prev={prev.rows!} isToday={isToday} nowHour={Math.floor(nowSod / 3600)} nowSod={nowSod} />
           <List rows={cur.rows!} fresh={fresh} />
         </>
       )}
