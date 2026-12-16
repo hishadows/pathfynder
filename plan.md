@@ -154,3 +154,4 @@ One task per session. Status: todo / done / parked.
 - 2026-12-12 — Pathy HQ login page redesign (fun/modern, real logo, light/dark). Auth logic untouched. Checked with Playwright iPhone 13 screenshots (light, dark, wrong, success). Open: not yet seen on a real iPhone.
 - 2026-12-12 — HQ date filter "Yesterday" preset added (compares vs the day before). Build passes.
 - 2026-12-15 — Pathy HQ Timeline tab: every ride request with exact arrival time (h:mm:ss, Toronto), live clock, single-day picker, comparison vs the day before (same clock time when viewing today), hour-by-hour chart, Passenger/Driver filter, 15s live refresh. No phone numbers. Open: check with the real passphrase on a phone.
+- 2026-12-16 — HQ Timeline By hour chart rebuilt: 24 labelled hours, yesterday as shadow bars, hover/tap details, stat tiles (busiest today/yesterday, this hour vs yesterday, quietest). Open: real-phone check with live data.
