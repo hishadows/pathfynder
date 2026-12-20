@@ -5,6 +5,12 @@ slug: "express-entry-cec-draw-6000-crs-550"
 date: 2026-12-11
 category: Immigration
 tags: [express-entry, cec, crs, pgwp, permanent-residence]
+cover:
+  url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Hamilton_Ontario_Citizenship_Ceremony_%2848087248158%29.jpg/1280px-Hamilton_Ontario_Citizenship_Ceremony_%2848087248158%29.jpg"
+  alt: "New Canadians raise their hands to take the oath at a citizenship ceremony in Hamilton, Ontario"
+  credit: "Photo: Joey Coleman / Wikimedia Commons"
+  credit_url: "https://commons.wikimedia.org/wiki/File:Hamilton_Ontario_Citizenship_Ceremony_%2848087248158%29.jpg"
+  license: "CC BY-SA 2.0"
 sources:
   - title: "IRCC invites 6,000 Canadian Experience Class candidates to apply for permanent residence"
     publisher: "CIC News"

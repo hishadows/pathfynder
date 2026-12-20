@@ -5,6 +5,12 @@ slug: "express-entry-french-draw-3000-crs-424"
 date: 2026-12-17
 category: Immigration
 tags: [express-entry, french, crs, permanent-residence, nclc]
+cover:
+  url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Parliament_Hill_from_the_Ottawa_River.JPG/1280px-Parliament_Hill_from_the_Ottawa_River.JPG"
+  alt: "Parliament Hill in Ottawa seen from the Ottawa River"
+  credit: "Photo: Óðinn / Wikimedia Commons"
+  credit_url: "https://commons.wikimedia.org/wiki/File:Parliament_Hill_from_the_Ottawa_River.JPG"
+  license: "CC BY-SA 2.5 ca"
 sources:
   - title: "French Express Entry Draw December 16, 2026: CRS 424"
     publisher: "Amir Ismail & Associates (RCIC)"

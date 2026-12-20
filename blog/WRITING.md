@@ -15,7 +15,7 @@ Indian / South Asian community members and international students in Ontario (GT
 1. Start a branch: `git fetch origin main && git checkout -B claude/blog-<YYYY-MM-DD> origin/main` (use today's Toronto date).
 2. List existing posts in `blog/posts/` (titles and slugs). Do not repeat a story covered in the last 14 days (a genuinely new development is fine; say what is new).
 3. Use web search (standard mode first) for news from the last 48 hours. Pick ONE story with the most interest for this audience that has at least 2 independent, credible sources. Good sources: government sites (canada.ca, ontario.ca), CBC, CTV, Global News, Toronto Star, CP24, The Canadian Press, and for the India side Times of India or Hindustan Times. Open and read every source with WebFetch. Never write a fact that is not in a source you read. If sources disagree, use only what they agree on or attribute each claim. If no story qualifies, STOP and publish nothing that day.
-4. Pick the cover image and video (see below), both optional.
+4. Pick the cover photo (expected on every post) and, optionally, a video (see below).
 5. Write `blog/posts/<YYYY-MM-DD>-<slug>.md` (see format).
 6. Run `node scripts/build-blog.mjs --check` (must pass) and `node scripts/build-blog.mjs /tmp/blogtest` (must render).
 7. Commit with the message `Blog: <title>`, push the branch, open a PR to main with `gh api repos/hishadows/pathfynder/pulls` (fields: title, head, base=main, body), then merge it with `gh api -X PUT repos/hishadows/pathfynder/pulls/<n>/merge -f merge_method=squash`. Auto-publish is approved by Pranay.
@@ -43,8 +43,20 @@ Indian / South Asian community members and international students in Ontario (GT
 - H2s phrased as search questions where natural.
 - 1-3 internal links (`/explore`, other blog posts as `/blog/<slug>`) when relevant.
 
-## Images (optional cover)
-Only use Wikimedia Commons, Unsplash or Pexels. For Commons, find the file via web search, open its file page with WebFetch (the shell cannot reach Wikimedia, YouTube or most sites; always use WebSearch/WebFetch, never curl) and check the license (public domain, CC0, CC BY, CC BY-SA are fine). Use the direct `https://upload.wikimedia.org/...` URL and give the exact credit, license and a `credit_url` to the file page. For Unsplash or Pexels credit the photographer. Never hotlink photos from news sites. If no fitting image can be verified, leave the cover out.
+## Cover photo (expected on every post)
+Pick a real photo that fits the story: the place, the institution, the transport line or the city named in the story. Wikimedia Commons first; Unsplash or Pexels are allowed. Never use news-site photos, AI-generated images or logo-only images.
+
+Find and verify on Commons from the shell (this works in the cloud container; always send a User-Agent such as `PathfynderBlog/1.0 (https://pathfynder.ca)`):
+- Search: `https://commons.wikimedia.org/w/index.php?search=<words>+filetype%3Abitmap&title=Special%3ASearch&ns6=1&fulltext=1&limit=15` and read the `File:` links. If the page says "Search is currently too busy", wait 15-30 s and retry. The `api.php` endpoint is often rate-limited (429), so prefer the HTML pages.
+- Open the file page `https://commons.wikimedia.org/wiki/File:<name>`. The license is in `<span class="licensetpl_short">` (HTML may encode the underscore as `&#95;`), the author is in the row with id `fileinfotpl_aut`, and `<meta property="og:image">` gives the 1280px thumbnail on thumb.wikimedia.org. Use that URL without the `?utm_...` query as `cover.url`.
+- Download a smaller version (replace `/1280px-` with `/500px-`) and look at it to make sure it fits the story.
+- Allowed licenses: public domain, CC0, CC BY, CC BY-SA (any version). Not allowed: NC/ND, "fair use", unknown. If a file is dual-licensed with GFDL, use the CC license.
+- Credit format: `credit: "Photo: <Author> / Wikimedia Commons"`, `credit_url` = the File: page, `license` = short name such as "CC BY-SA 4.0". `alt` = one plain sentence describing what is in the photo.
+- For Unsplash or Pexels, credit the photographer.
+
+Fallback: if no story-specific photo can be verified within a reasonable effort, leave `cover` out. The build then uses the category's backup photo from `blog/covers.json`. Do not reuse that backup photo as the post's own cover, and never edit `covers.json` in the daily run.
+
+(The shell cannot reach YouTube or most news sites; use WebSearch/WebFetch for those.)
 
 ## Video (optional)
 Only a YouTube video from the news outlet's own channel or an official channel (CBC News, CTV News, CityNews, Global News, IRCC / Government of Canada) that is actually about the story, found via web search. Verify it by opening the `youtube.com/watch?v=<id>` URL from the search results with WebFetch: the page must load and show the expected channel and topic. (If WebFetch refuses, try the oEmbed URL `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<id>&format=json`.) If it cannot be verified, skip the video.
@@ -61,8 +73,8 @@ date: 2026-12-11        # publish date, America/Toronto; not in the future
 updated: 2026-12-11     # optional
 category: Immigration   # Immigration, Students, Community, Travel, Jobs, Housing, Weather, Events
 tags: [ircc, study-permit]
-cover:                  # optional
-  url: https://upload.wikimedia.org/...   # hosts: upload.wikimedia.org, images.unsplash.com, images.pexels.com
+cover:                  # expected (build falls back to blog/covers.json per category)
+  url: https://upload.wikimedia.org/...   # hosts: upload.wikimedia.org, thumb.wikimedia.org, images.unsplash.com, images.pexels.com
   alt: "..."
   credit: "Photo: Jane Doe / Wikimedia Commons"
   credit_url: https://commons.wikimedia.org/wiki/File:...

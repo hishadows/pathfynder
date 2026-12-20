@@ -5,6 +5,12 @@ slug: "canada-india-trade-deal-concluded"
 date: 2026-12-13
 category: Community
 tags: [india, trade, cepa, modi-visit, jobs, work-permit]
+cover:
+  url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Vancouver_%28BC%2C_Canada%29%2C_Vancouver_Centerm_Terminal_--_2022_--_2151.jpg/1280px-Vancouver_%28BC%2C_Canada%29%2C_Vancouver_Centerm_Terminal_--_2022_--_2151.jpg"
+  alt: "A container ship docked under orange cranes at the Centerm terminal in the Port of Vancouver"
+  credit: "Photo: Dietmar Rabich / Wikimedia Commons"
+  credit_url: "https://commons.wikimedia.org/wiki/File:Vancouver_%28BC%2C_Canada%29%2C_Vancouver_Centerm_Terminal_--_2022_--_2151.jpg"
+  license: "CC BY-SA 4.0"
 sources:
   - title: "PM Carney announces conclusion of Canada-India trade negotiations"
     publisher: "CP24 (The Canadian Press)"

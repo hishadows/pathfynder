@@ -5,6 +5,12 @@ slug: "go-transit-holiday-service-cuts-2026"
 date: 2026-12-16
 category: Travel
 tags: [go-transit, metrolinx, holiday-travel, toronto, brampton, kitchener, commute]
+cover:
+  url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/GO_Train_in_the_Union_Station_Rail_Corridor%2C_November_13_2026.jpg/1280px-GO_Train_in_the_Union_Station_Rail_Corridor%2C_November_13_2026.jpg"
+  alt: "A green and white GO Transit train in the Union Station Rail Corridor in downtown Toronto"
+  credit: "Photo: Dillan Payne / Wikimedia Commons"
+  credit_url: "https://commons.wikimedia.org/wiki/File:GO_Train_in_the_Union_Station_Rail_Corridor%2C_November_13_2026.jpg"
+  license: "CC BY-SA 4.0"
 sources:
   - title: "Service changes start Dec. 19"
     publisher: "GO Transit (Metrolinx)"

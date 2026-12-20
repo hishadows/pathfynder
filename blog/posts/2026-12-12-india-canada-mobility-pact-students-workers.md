@@ -5,6 +5,12 @@ slug: "india-canada-mobility-pact-students-workers"
 date: 2026-12-12
 category: Immigration
 tags: [india, ircc, study-permit, work-permit, modi-visit, mobility]
+cover:
+  url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Interior_of_Toronto_Pearson_International_Airport_Terminal_1_wider_view.jpg/1280px-Interior_of_Toronto_Pearson_International_Airport_Terminal_1_wider_view.jpg"
+  alt: "Travellers walking through the gate area of Terminal 1 at Toronto Pearson Airport"
+  credit: "Photo: Daniel Case / Wikimedia Commons"
+  credit_url: "https://commons.wikimedia.org/wiki/File:Interior_of_Toronto_Pearson_International_Airport_Terminal_1_wider_view.jpg"
+  license: "CC BY-SA 3.0"
 sources:
   - title: "From students to customs: What India and Canada have agreed on ahead of Modi visit"
     publisher: "Deccan Herald (PTI)"

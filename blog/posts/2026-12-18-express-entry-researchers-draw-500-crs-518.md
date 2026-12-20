@@ -5,6 +5,12 @@ slug: "express-entry-researchers-draw-500-crs-518"
 date: 2026-12-18
 category: Immigration
 tags: [express-entry, researchers, crs, permanent-residence, postdoc]
+cover:
+  url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Researcher_uses_pipettes.jpg/1280px-Researcher_uses_pipettes.jpg"
+  alt: "A researcher in a lab coat using a pipette at a laboratory bench"
+  credit: "Photo: Rhoda Baer / Wikimedia Commons"
+  credit_url: "https://commons.wikimedia.org/wiki/File:Researcher_uses_pipettes.jpg"
+  license: "Public domain"
 sources:
   - title: "Canada invites 500 researchers to apply for permanent residence under new Express Entry category"
     publisher: "CIC News"
