@@ -10,9 +10,10 @@ import YAML from 'yaml';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const POSTS_DIR = path.join(ROOT, 'blog', 'posts');
+const COVERS_FILE = path.join(ROOT, 'blog', 'covers.json');
 const SITE = 'https://www.pathfynder.ca';
 const CATEGORIES = ['Immigration', 'Students', 'Community', 'Travel', 'Jobs', 'Housing', 'Weather', 'Events'];
-const COVER_HOSTS = ['upload.wikimedia.org', 'images.unsplash.com', 'images.pexels.com'];
+const COVER_HOSTS = ['upload.wikimedia.org', 'thumb.wikimedia.org', 'images.unsplash.com', 'images.pexels.com'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const args = process.argv.slice(2);
@@ -139,8 +140,27 @@ function validate(file, fm, body, today) {
   return e;
 }
 
+// Category fallback covers (blog/covers.json). Never crashes: missing/invalid -> {} with a warning.
+function loadFallbackCovers() {
+  let raw;
+  try { raw = JSON.parse(fs.readFileSync(COVERS_FILE, 'utf8')); } catch (e) { console.warn(`note: blog/covers.json not loaded (${e.code || e.message.split('\n')[0]}); no category fallback photos`); return {}; }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { console.warn('note: blog/covers.json must be an object; ignoring'); return {}; }
+  const out = {};
+  for (const [cat, c] of Object.entries(raw)) {
+    const why = !CATEGORIES.includes(cat) ? 'unknown category'
+      : !c || typeof c !== 'object' || !isHttp(c.url) || !String(c.url).startsWith('https://') ? 'url must be https'
+      : !COVER_HOSTS.includes(new URL(c.url).hostname) ? `host not allowed (${new URL(c.url).hostname})`
+      : !str(c.alt) ? 'alt missing' : !str(c.credit) ? 'credit missing'
+      : c.credit_url != null && !isHttp(c.credit_url) ? 'credit_url must be http(s)' : '';
+    if (why) { console.warn(`covers.json: dropping "${cat}": ${why}`); continue; }
+    out[cat] = c;
+  }
+  return out;
+}
+
 function loadPosts() {
   const today = torontoToday();
+  const fallback = loadFallbackCovers();
   const files = fs.existsSync(POSTS_DIR) ? fs.readdirSync(POSTS_DIR).filter((f) => f.endsWith('.md')).sort() : [];
   const ok = []; let bad = 0;
   for (const file of files) {
@@ -149,7 +169,7 @@ function loadPosts() {
     if (errors.length) { bad++; console.warn(`${CHECK ? 'INVALID' : 'SKIPPED'} ${file}:\n  - ${errors.join('\n  - ')}`); continue; }
     const wc = wordCount(p.body);
     if (wc < 400 || wc > 1400) console.warn(`note ${file}: body is ${wc} words (target 600-1000)`);
-    ok.push({ ...p.fm, body: p.body, file, html: marked.parse(p.body), mins: readMins(p.body) });
+    ok.push({ ...p.fm, cover: p.fm.cover || fallback[p.fm.category] || null, body: p.body, file, html: marked.parse(p.body), mins: readMins(p.body) });
   }
   // duplicate slugs: keep newest
   ok.sort((a, b) => (b.date + b.file).localeCompare(a.date + a.file));
@@ -243,7 +263,7 @@ h1{font-size:40px;line-height:1.08;font-weight:800;letter-spacing:-.02em;margin:
 .banner{position:relative;margin:0 0 22px;aspect-ratio:16/7;border-radius:24px;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:var(--glow)}
 .banner span{font-size:84px;line-height:1;transform:rotate(-8deg);filter:drop-shadow(0 6px 14px rgba(0,0,0,.3))}
 .cover{margin:0 0 22px}
-.cover img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:24px;background:var(--line);box-shadow:var(--glow)}
+.cover img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:24px;background:var(--line);box-shadow:var(--glow)}
 .cover figcaption{font-size:12.5px;color:var(--sec);margin-top:8px;line-height:1.4}
 .cover figcaption a{color:var(--sec)}
 .tldr{margin:0 0 26px;padding:2px;border-radius:22px;background:var(--grad);box-shadow:var(--glow)}

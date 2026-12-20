@@ -5,6 +5,12 @@ slug: "study-permit-cap-2027-ontario-104780"
 date: 2026-12-15
 category: Students
 tags: [ircc, study-permit, international-students, pal, ontario]
+cover:
+  url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/A_view_from_the_Back_Campus_of_the_University_of_Toronto.jpg/1280px-A_view_from_the_Back_Campus_of_the_University_of_Toronto.jpg"
+  alt: "University of Toronto St. George campus buildings with the downtown skyline behind"
+  credit: "Photo: Maksim Sokolov / Wikimedia Commons"
+  credit_url: "https://commons.wikimedia.org/wiki/File:A_view_from_the_Back_Campus_of_the_University_of_Toronto.jpg"
+  license: "CC BY-SA 4.0"
 sources:
   - title: "2027 provincial and territorial allocations under the international student cap"
     publisher: "Government of Canada (IRCC)"

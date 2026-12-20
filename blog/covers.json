@@ -1,0 +1,58 @@
+{
+  "Immigration": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Hamilton_Ontario_Citizenship_Ceremony_%2848087248703%29.jpg/1280px-Hamilton_Ontario_Citizenship_Ceremony_%2848087248703%29.jpg",
+    "alt": "Ontario, Canada and Hamilton flags at a citizenship ceremony",
+    "credit": "Photo: Joey Coleman / Wikimedia Commons",
+    "credit_url": "https://commons.wikimedia.org/wiki/File:Hamilton_Ontario_Citizenship_Ceremony_%2848087248703%29.jpg",
+    "license": "CC BY-SA 2.0"
+  },
+  "Students": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Sir_Daniel_Wilson_Quadrangle_-_St._George_Campus%2C_Toronto%2C_Canada.jpg/1280px-Sir_Daniel_Wilson_Quadrangle_-_St._George_Campus%2C_Toronto%2C_Canada.jpg",
+    "alt": "Sir Daniel Wilson Quadrangle at University College, University of Toronto",
+    "credit": "Photo: Victoria Heath / Wikimedia Commons",
+    "credit_url": "https://commons.wikimedia.org/wiki/File:Sir_Daniel_Wilson_Quadrangle_-_St._George_Campus%2C_Toronto%2C_Canada.jpg",
+    "license": "CC0"
+  },
+  "Community": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Nathan_Phillips_Square_on_May_21%2C_2022.jpg/1280px-Nathan_Phillips_Square_on_May_21%2C_2022.jpg",
+    "alt": "Nathan Phillips Square and Old City Hall in downtown Toronto",
+    "credit": "Photo: Maksim Sokolov / Wikimedia Commons",
+    "credit_url": "https://commons.wikimedia.org/wiki/File:Nathan_Phillips_Square_on_May_21%2C_2022.jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  "Travel": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Aerial_View_of_Interchange_Between_Ontario_Highways_401%2C_403%2C_and_410.jpg/1280px-Aerial_View_of_Interchange_Between_Ontario_Highways_401%2C_403%2C_and_410.jpg",
+    "alt": "Aerial view of the Highway 401, 403 and 410 interchange in Mississauga",
+    "credit": "Photo: Coolcaesar / Wikimedia Commons",
+    "credit_url": "https://commons.wikimedia.org/wiki/File:Aerial_View_of_Interchange_Between_Ontario_Highways_401%2C_403%2C_and_410.jpg",
+    "license": "CC BY 4.0"
+  },
+  "Jobs": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Toronto_skyline_viewed_from_Trillium_Park.jpg/1280px-Toronto_skyline_viewed_from_Trillium_Park.jpg",
+    "alt": "Toronto skyline and the CN Tower seen across the harbour",
+    "credit": "Photo: Maksim Sokolov / Wikimedia Commons",
+    "credit_url": "https://commons.wikimedia.org/wiki/File:Toronto_skyline_viewed_from_Trillium_Park.jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  "Housing": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Homes_on_Strathmore_Blvd_in_Toronto%2C_September_19_2026_%2802%29.jpg/1280px-Homes_on_Strathmore_Blvd_in_Toronto%2C_September_19_2026_%2802%29.jpg",
+    "alt": "Semi-detached houses on a residential street in Toronto",
+    "credit": "Photo: Dillan Payne / Wikimedia Commons",
+    "credit_url": "https://commons.wikimedia.org/wiki/File:Homes_on_Strathmore_Blvd_in_Toronto%2C_September_19_2026_%2802%29.jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  "Weather": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Snowstorm_on_Danforth_Avenue_in_Toronto_-_20260125_02.jpg/1280px-Snowstorm_on_Danforth_Avenue_in_Toronto_-_20260125_02.jpg",
+    "alt": "A car driving through a snowstorm on Danforth Avenue in Toronto",
+    "credit": "Photo: Can Pac Swire / Wikimedia Commons",
+    "credit_url": "https://commons.wikimedia.org/wiki/File:Snowstorm_on_Danforth_Avenue_in_Toronto_-_20260125_02.jpg",
+    "license": "CC BY-SA 4.0"
+  },
+  "Events": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Toronto_-_ON_-_Rathaus_und_Nathan_Phillips_Square.jpg/1280px-Toronto_-_ON_-_Rathaus_und_Nathan_Phillips_Square.jpg",
+    "alt": "Toronto City Hall and Nathan Phillips Square",
+    "credit": "Photo: Taxiarchos228 / Wikimedia Commons",
+    "credit_url": "https://commons.wikimedia.org/wiki/File:Toronto_-_ON_-_Rathaus_und_Nathan_Phillips_Square.jpg",
+    "license": "CC BY 3.0"
+  }
+}

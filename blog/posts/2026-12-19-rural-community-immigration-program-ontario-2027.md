@@ -5,6 +5,12 @@ slug: "rural-community-immigration-program-ontario-2027"
 date: 2026-12-19
 category: Immigration
 tags: [ircc, permanent-residence, rcip, northern-ontario, sudbury, thunder-bay]
+cover:
+  url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Thunder_Bay_skyline.JPG/1280px-Thunder_Bay_skyline.JPG"
+  alt: "View over Thunder Bay, Ontario and Lake Superior from Mount McKay"
+  credit: "Photo: P199 / Wikimedia Commons"
+  credit_url: "https://commons.wikimedia.org/wiki/File:Thunder_Bay_skyline.JPG"
+  license: "CC BY-SA 3.0"
 sources:
   - title: "Rural Community Immigration Program"
     publisher: "Government of Canada (IRCC)"

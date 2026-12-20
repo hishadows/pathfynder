@@ -5,6 +5,12 @@ slug: "ontario-december-rainstorm-flood-outlook"
 date: 2026-12-14
 category: Weather
 tags: [weather, toronto, gta, flooding, rain, winter-travel]
+cover:
+  url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Line_for_the_504_King_outside_St._Andrew_station_in_the_rain_%283409993097%29.jpg/1280px-Line_for_the_504_King_outside_St._Andrew_station_in_the_rain_%283409993097%29.jpg"
+  alt: "People with umbrellas lined up at a streetcar stop on King Street in downtown Toronto on a rainy day"
+  credit: "Photo: Steve Harris / Wikimedia Commons"
+  credit_url: "https://commons.wikimedia.org/wiki/File:Line_for_the_504_King_outside_St._Andrew_station_in_the_rain_%283409993097%29.jpg"
+  license: "CC BY 2.0"
 sources:
   - title: "Flood Forecasting & Warning Centre: Watershed Conditions Statement, Flood Outlook"
     publisher: "Toronto and Region Conservation Authority (TRCA)"
