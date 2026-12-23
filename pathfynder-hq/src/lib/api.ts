@@ -1,237 +1,205 @@
 import { supabase } from './supabase'
-import { torontoRangeToUtc } from './time'
-import { platformsArg, type Platform } from './platforms'
+import { maskPhone } from './format'
+import { utcRange } from './time'
 
+export type Platform = 'whatsapp' | 'facebook' | 'poparide'
+export type Role = 'rider' | 'driver' | 'other'
+export type Area = 'ca' | 'all'
+export type Only = 'noseat' | 'urgent' | 'airport' | 'daily' | 'nolocation'
+export type Leaves = 'today' | 'tomorrow' | 'weekend'
+export const PLATFORMS: { key: Platform; label: string }[] = [
+  { key: 'whatsapp', label: 'WhatsApp' }, { key: 'facebook', label: 'Facebook' }, { key: 'poparide', label: 'Poparide' },
+]
+export const platformLabel = (p: string) => PLATFORMS.find((x) => x.key === p)?.label ?? p
+
+/** Common arguments of every filtered call. */
+export interface Query { start: string; end: string; platforms: Platform[]; area: Area }
+
+export interface Counts { total: number; riders: number; drivers: number }
+export interface HourRow { h: number; riders: number; drivers: number; usual: number; yesterday: number }
+export interface NowData {
+  day: string; is_today: boolean; now_sec: number
+  today: Counts; yesterday: Counts & { full: number }; usual: Counts & { full: number }
+  hours: HourRow[]
+  /** platforms behind today, yesterday, usual and hours */
+  compared?: Platform[]
+  short: { now: number; yesterday: number; routes: number; route_riders: number; seats: number }
+  hq: { trips: number; bookings: number; telegram: number; trips_y: number; bookings_y: number; telegram_y: number }
+  platforms: { platform: Platform; total: number; last_ts: string | null; late: boolean }[]
+}
+export interface Summary {
+  totals: Counts & {
+    unique_riders: number; unique_drivers: number; urgent: number; airport: number; daily: number; groups: number
+    trips: number; bookings: number; telegram: number; short: number; route_riders: number; seats: number
+  }
+  daily: { day: string; riders: number; drivers: number; whatsapp: number; facebook: number; poparide: number }[]
+  hourly: { h: number; riders: number; drivers: number }[]
+  weekday: { dow: number; riders: number; drivers: number; days: number }[]
+  from: { city: string; n: number }[]
+  to: { city: string; n: number }[]
+  groups: { name: string; n: number }[]
+  by_platform: (Counts & { platform: Platform })[]
+}
+export interface RouteRow {
+  a: string; b: string; riders: number; drivers: number; seats: number; short: number; prev_riders: number
+  busy_from: number | null; busy_to: number | null; is_new: boolean
+}
+export interface RoutesData { total_routes: number; total_short: number; rows: RouteRow[] }
+export interface RouteDetail {
+  a: string; b: string; riders: number; drivers: number; seats: number; short: number; prev_riders: number
+  days: { day: string; riders: number; drivers: number }[]
+  waiting: { ref: string; name: string | null; platform: Platform; ride_date: string | null; ride_time: string | null; ts: string }[]
+  route_drivers: { ref: string; name: string | null; platform: Platform; trips: number; last_ts: string }[]
+  route_drivers_total: number
+  heat: number[][]
+  price: { median: number; n: number; source: string } | null
+  back: { riders: number; drivers: number } | null
+  close: { b: string; drivers: number }[]
+  groups: { name: string; drivers: number; posts: number; link: string | null }[]
+}
 export interface FeedRow {
-  id: number
-  type: string | null
-  original_message: string | null
-  sender_name: string | null
-  sender_number: number | null
-  pickup_label: string | null
-  dropoff_label: string | null
-  ride_time: string | null
-  ride_date: string | null
-  additional_conditions: string | null
-  group_name: string | null
-  msg_ts: string | null
-  ride_frequency: string | null
-  important_ride: string | null
-  geo_status: string | null
-  pickup_lat: number | null
-  pickup_lng: number | null
-  dropoff_lat: number | null
-  dropoff_lng: number | null
-  total_count: number
-  platform: Platform
-  source_url: string | null
-  price: string | null
-  seats: number | null
+  ref: string; ts: string; platform: Platform; role: Role; name: string | null; a: string | null; b: string | null
+  group: string | null; ride_date: string | null; ride_time: string | null
+  urgent: boolean; airport: boolean; daily: boolean; nolocation: boolean; seats: number | null; price: string | number | null
+}
+export interface Feed {
+  total: number
+  counts: { all: number; rider: number; driver: number; noseat: number; urgent: number; airport: number; daily: number; nolocation: number }
+  rows: FeedRow[]
+}
+export interface Ride {
+  ref: string; ts: string; platform: Platform; role: Role; name: string | null; a: string | null; b: string | null
+  pickup: string | null; dropoff: string | null; group: string | null; ride_date: string | null; ride_time: string | null
+  repeats: string | null; priority: string | null; conditions: string | null; seats: number | null; price: string | number | null
+  source_url: string | null; geo_status: string | null; noseat: boolean; has_wa: boolean; message: string | null
+  fits: {
+    ref: string; name: string | null; platform: Platform; a: string | null; b: string | null
+    ride_date: string | null; ride_time: string | null; seats: number | null; kind: 'same' | 'other_day' | 'close'
+  }[]
+}
+export interface PersonRow {
+  ref: string; name: string | null; posts: number; asked: number; offered: number; a: string | null; b: string | null; last_ts: string
+}
+export interface People { rows: PersonRow[]; total: number }
+export interface Person {
+  ref: string; name: string | null; role: Role; platform: Platform; first_ts: string; last_ts: string
+  posts30: number; asked30: number; offered30: number
+  top: { a: string | null; b: string | null; trips: number } | null
+  usual: { dows: number[]; hour: number | null; seats: number | null; price: string | number | null } | null
+  groups: string[]
+  posts: { ref: string; ts: string; role: Role; a: string | null; b: string | null; message: string | null }[]
+  has_wa: boolean
+}
+export interface Lists {
+  trips: { name: string | null; a: string | null; b: string | null; date: string | null; time: string | null; seats: number | null; status: string | null; created_at: string }[]
+  bookings: { name: string | null; a: string | null; b: string | null; status: string | null; created_at: string }[]
+  telegram: { name: string | null; username: string | null; linked: boolean; created_at: string }[]
+}
+export interface SearchData {
+  routes: { a: string; b: string; riders: number; drivers: number; short: number }[]; routes_total: number
+  people: { ref: string; name: string | null; posts: number; asked: number; offered: number; top_b: string | null }[]; people_total: number
+  groups: { name: string; posts: number }[]; groups_total: number
+  posts: { ref: string; ts: string; name: string | null; role: Role; a: string | null; b: string | null; message: string | null }[]; posts_total: number
+}
+export interface Sources {
+  whatsapp: { last_ts: string | null; today: number; late: boolean; groups: number; nolocation: number }
+  facebook: { last_ts: string | null; last_run: string | null; today: number; late: boolean; repeats: number; next_run: string | null }
+  poparide: { last_ts: string | null; last_run: string | null; today: number; late: boolean; next_run: string | null; note: string | null }
+  bot: { last_ts: string | null; today: number }
+  cache: { updated_at: string | null }
+  outside: { today: number }
+}
+export interface Alerts {
+  settings: {
+    short: { on: boolean; value: number }; quiet: { on: boolean }; offday: { on: boolean; value: number }
+    morning: { on: boolean }; newroute: { on: boolean; value: number }; quiet_from: number; quiet_to: number
+  }
+  device_on: boolean
+  recent: { title: string; body: string; created_at: string }[]
+}
+export type AlertKey = 'short' | 'quiet' | 'offday' | 'morning' | 'newroute'
+
+export type Backend = (fn: string, args: Record<string, unknown>) => Promise<unknown>
+
+const realBackend: Backend = async (fn, args) => {
+  const { data, error } = await supabase.rpc(fn, args)
+  if (error) throw new Error(error.message)
+  return data
 }
 
-export type FeedType = 'all' | 'passenger' | 'driver'
+// Sample data only exists in the dev server; the production build drops this branch and the file.
+let mock: Promise<Backend> | null = null
+if (import.meta.env.DEV && new URLSearchParams(location.search).get('mock') === '1') {
+  mock = import('../dev/mock').then((m) => m.mockBackend)
+}
+const backend: Backend = async (fn, args) => (await (mock ?? Promise.resolve(realBackend)))(fn, args)
 
-function getPass(): string | null {
+export function getPass(): string | null {
   try { return sessionStorage.getItem('hq_pass') } catch { return null }
 }
-
-/** Gated RPC failed the server-side passphrase check: drop the stored pass and send the user back to the gate. */
-function handleUnauthorized(error: { message?: string }) {
-  if (/unauthorized|forbidden/i.test(error?.message ?? '')) {
-    try { sessionStorage.removeItem('hq_pass') } catch { /* ignore */ }
-    window.dispatchEvent(new Event('hq-unauthorized'))
-  }
+export function setPass(p: string | null) {
+  try { p === null ? sessionStorage.removeItem('hq_pass') : sessionStorage.setItem('hq_pass', p) } catch { /* storage unavailable */ }
 }
 
-/** Retry a flaky/slow call (e.g. a 3s anon statement_timeout 500). Auth errors are never retried. */
-export async function withRetry<T>(fn: () => Promise<T>, tries = 2, delayMs = 800): Promise<T> {
-  let last: unknown
-  for (let i = 0; i <= tries; i++) {
+const isAuthError = (e: unknown) => /unauthorized|forbidden/i.test((e as Error)?.message ?? '')
+
+/** Retry a slow or flaky call (3 tries). A wrong passphrase is never retried. */
+export async function withRetry<T>(fn: () => Promise<T>, tries = 3, delayMs = 700): Promise<T> {
+  for (let i = 1; ; i++) {
     try { return await fn() }
-    catch (e: any) {
-      last = e
-      if (/unauthorized|forbidden/i.test(e?.message ?? '')) throw e
-      if (i < tries) await new Promise((r) => setTimeout(r, delayMs * (i + 1)))
+    catch (e) {
+      if (i >= tries || isAuthError(e)) throw e
+      await new Promise((r) => setTimeout(r, delayMs * i))
     }
   }
-  throw last
 }
 
-const typeArg = (t: FeedType): string | null =>
-  t === 'passenger' ? 'passenger' : t === 'driver' ? 'Driver' : null
-
-/** Paginated feed for a Toronto day-range. */
-export async function fetchFeed(opts: {
-  startDay: string
-  endDay: string
-  type: FeedType
-  search: string
-  limit: number
-  offset: number
-  platforms: Platform[]
-}): Promise<{ rows: FeedRow[]; total: number }> {
-  const { startUtc, endUtc } = torontoRangeToUtc(opts.startDay, opts.endDay)
-  const { data, error } = await supabase.rpc('get_feed_v2', {
-    p_start: startUtc,
-    p_end: endUtc,
-    p_type: typeArg(opts.type),
-    p_search: opts.search || null,
-    p_limit: opts.limit,
-    p_offset: opts.offset,
-    p_pass: getPass(),
-    p_platforms: platformsArg(opts.platforms),
-  })
-  if (error) { handleUnauthorized(error); throw error }
-  const rows = (data ?? []) as FeedRow[]
-  return { rows, total: rows.length ? Number(rows[0].total_count) : 0 }
+const RAW_KEYS = /^(url|ref|source_url|link|day|ts|last_ts|first_ts|created_at|ride_date|date|last_run|next_run|updated_at)$/
+function sanitize(v: unknown, key = ''): unknown {
+  if (typeof v === 'string') return RAW_KEYS.test(key) ? v : maskPhone(v)
+  if (Array.isArray(v)) return v.map((x) => sanitize(x, key))
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sanitize(x, k)]))
+  return v
 }
 
-export interface PowerUser {
-  sender_number: number | null
-  sender_name: string | null
-  msg_count: number
-  passenger_count: number
-  driver_count: number
-  last_seen: string | null
-  top_pickup: string | null
-  top_dropoff: string | null
-}
-
-/** Top senders by message count for a Toronto day-range, split by role. */
-export async function fetchPowerUsers(
-  startDay: string, endDay: string, type: FeedType, limit: number,
-): Promise<PowerUser[]> {
+async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   return withRetry(async () => {
-    const { startUtc, endUtc } = torontoRangeToUtc(startDay, endDay)
-    const { data, error } = await supabase.rpc('get_power_users', {
-      p_start: startUtc,
-      p_end: endUtc,
-      p_type: typeArg(type),
-      p_limit: limit,
-      p_pass: getPass(),
-    })
-    if (error) { handleUnauthorized(error); throw error }
-    return (data ?? []).map((d: any) => ({
-      sender_number: d.sender_number,
-      sender_name: d.sender_name,
-      msg_count: Number(d.msg_count),
-      passenger_count: Number(d.passenger_count),
-      driver_count: Number(d.driver_count),
-      last_seen: d.last_seen,
-      top_pickup: d.top_pickup,
-      top_dropoff: d.top_dropoff,
-    }))
-  })
-}
-
-// ── dashboard_data (passphrase-checked; phones already masked server-side) ──
-export interface DashRide {
-  driver_name: string | null
-  ride_status: string | null
-  pickup_label: string | null
-  dropoff_label: string | null
-  departure_time: string | null
-  dates: string | null
-  available_seats: number | null
-  platform: string | null
-}
-export interface DashBooking {
-  passenger_name_web: string | null
-  passenger_name: string | null
-  pickup_label: string | null
-  dropoff_label: string | null
-  status: string | null
-}
-export interface DashTgUser {
-  name: string | null
-  telegram_username: string | null
-  whatsapp_masked: string | null
-  created_at: string | null
-}
-export interface DashCounts { total: number; week: number; geo: number; passengers: number; drivers: number }
-export interface DashboardData {
-  rides: DashRide[]
-  bookings: DashBooking[]
-  tg_users: DashTgUser[]
-  counts: DashCounts | null
-}
-
-export async function fetchDashboardData(startDay: string, endDay: string): Promise<DashboardData> {
-  return withRetry(async () => {
-    const { startUtc, endUtc } = torontoRangeToUtc(startDay, endDay)
-    const { data, error } = await supabase.rpc('dashboard_data', { p_pass: getPass(), p_start: startUtc, p_end: endUtc })
-    if (error) { handleUnauthorized(error); throw error }
-    const d = (data ?? {}) as any
-    return {
-      rides: d.rides ?? [],
-      bookings: d.bookings ?? [],
-      tg_users: d.tg_users ?? [],
-      counts: d.counts ?? null,
+    try { return sanitize(await backend(fn, { ...args, p_pass: getPass() })) as T }
+    catch (e) {
+      if (isAuthError(e)) { setPass(null); window.dispatchEvent(new Event('hq-unauthorized')) }
+      throw e
     }
   })
 }
 
-// ── hq_insights_v2 (passphrase-checked): hourly/weekday/daily series, cities, routes, unmet demand, totals, by platform ──
-export interface InsightsTotals {
-  total: number; passengers: number; drivers: number
-  unique_passengers: number; unique_drivers: number
-  urgent: number; airport: number; daily: number; groups: number
-}
-export interface DailyRow {
-  day: string; passengers: number; drivers: number; unique_senders: number
-  whatsapp: number; facebook: number; poparide: number
-}
-export const DAILY_ZERO = { passengers: 0, drivers: 0, unique_senders: 0, whatsapp: 0, facebook: 0, poparide: 0 }
-export interface PlatformRow { platform: Platform; total: number; passengers: number; drivers: number }
-export interface InsightsRoute { pickup: string; dropoff: string; passengers: number; drivers: number }
-export interface InsightsData {
-  hourly: { hour: number; passengers: number; drivers: number }[]
-  weekday: { dow: number; passengers: number; drivers: number }[]
-  daily: DailyRow[]
-  top_pickups: { city: string; n: number }[]
-  top_dropoffs: { city: string; n: number }[]
-  routes: InsightsRoute[]
-  unmet: InsightsRoute[]
-  totals: InsightsTotals
-  platform: { driver_trips: number; bookings: number; tg_users: number }
-  by_platform: PlatformRow[]
-  top_groups: { group_name: string; n: number }[]
-}
+const common = (q: Query) => ({ ...utcRange(q.start, q.end), p_platforms: q.platforms.length ? q.platforms : null, p_area: q.area })
 
-export async function fetchInsights(startDay: string, endDay: string, platforms: Platform[]): Promise<InsightsData> {
-  return withRetry(async () => {
-    const { startUtc, endUtc } = torontoRangeToUtc(startDay, endDay)
-    const { data, error } = await supabase.rpc('hq_insights_v2', { p_start: startUtc, p_end: endUtc, p_pass: getPass(), p_platforms: platformsArg(platforms) })
-    if (error) { handleUnauthorized(error); throw error }
-    const d = (data ?? {}) as any
-    return {
-      hourly: d.hourly ?? [], weekday: d.weekday ?? [], daily: d.daily ?? [],
-      top_pickups: d.top_pickups ?? [], top_dropoffs: d.top_dropoffs ?? [],
-      routes: d.routes ?? [], unmet: d.unmet ?? [],
-      totals: d.totals ?? { total: 0, passengers: 0, drivers: 0, unique_passengers: 0, unique_drivers: 0, urgent: 0, airport: 0, daily: 0, groups: 0 },
-      platform: d.platform ?? { driver_trips: 0, bookings: 0, tg_users: 0 },
-      by_platform: d.by_platform ?? [], top_groups: d.top_groups ?? [],
-    } as InsightsData
+export async function checkPass(pass: string): Promise<boolean> {
+  return (await backend('hq_check', { p_pass: pass })) === true
+}
+export const fetchNow = (day: string, platforms: Platform[], area: Area) =>
+  call<NowData>('hq2_now', { p_day: day, p_platforms: platforms.length ? platforms : null, p_area: area })
+export const fetchSummary = (q: Query) => call<Summary>('hq2_summary', common(q))
+export const fetchRoutes = (q: Query) => call<RoutesData>('hq2_routes', common(q))
+export const fetchRoute = (a: string, b: string, q: Query) => call<RouteDetail>('hq2_route', { p_a: a, p_b: b, ...common(q) })
+export interface FeedArgs { role: Role | null; only: Only[]; leaves: Leaves | null; search: string; limit: number }
+export const fetchFeed = (q: Query, f: FeedArgs) =>
+  call<Feed>('hq2_feed', {
+    ...common(q), p_role: f.role, p_only: f.only.length ? f.only : null, p_leaves: f.leaves,
+    p_search: f.search || null, p_limit: f.limit, p_offset: 0,
   })
-}
-
-// ── hq_timeline (passphrase-checked): one row per request for a Toronto day; no phone, no message text ──
-export interface TimelineRow {
-  id: number
-  type: string | null
-  msg_ts: string
-  platform: Platform
-  sender_name: string | null
-  pickup_label: string | null
-  dropoff_label: string | null
-  group_name: string | null
-}
-
-export async function fetchTimeline(day: string, platforms: Platform[]): Promise<TimelineRow[]> {
-  return withRetry(async () => {
-    const { startUtc, endUtc } = torontoRangeToUtc(day, day)
-    const { data, error } = await supabase.rpc('hq_timeline', { p_start: startUtc, p_end: endUtc, p_pass: getPass(), p_platforms: platformsArg(platforms) })
-    if (error) { handleUnauthorized(error); throw error }
-    return (data ?? []) as TimelineRow[]
-  })
-}
+export const fetchRide = (ref: string) => call<Ride>('hq2_ride', { p_ref: ref })
+export const fetchPeople = (q: Query, role: Role | null, quiet: boolean) =>
+  call<People>('hq2_people', { ...utcRange(q.start, q.end), p_role: role, p_quiet: quiet, p_area: q.area, p_search: null, p_limit: 50 })
+export const fetchPerson = (ref: string) => call<Person>('hq2_person', { p_ref: ref })
+export const fetchWa = (ref: string) => call<{ url: string | null }>('hq2_wa', { p_ref: ref })
+export const fetchLists = (start: string, end: string) => call<Lists>('hq2_lists', utcRange(start, end))
+export const fetchSearch = (term: string, area: Area) => call<SearchData>('hq2_search', { p_q: term, p_area: area })
+export const fetchSources = () => call<Sources>('hq2_sources')
+export const fetchCalendar = (start: string, end: string, platforms: Platform[], area: Area) =>
+  call<{ day: string; n: number }[]>('hq2_calendar', { p_start: start, p_end: end, p_platforms: platforms.length ? platforms : null, p_area: area })
+export const fetchAlerts = (endpoint: string | null) => call<Alerts>('hq2_alerts_get', { p_endpoint: endpoint })
+export const saveAlert = (key: AlertKey, on: boolean, value: number | null) =>
+  call<Alerts>('hq2_alerts_set', { p_key: key, p_on: on, p_value: value })
+export const saveDevice = (endpoint: string, p256dh: string, auth: string, on: boolean) =>
+  call<{ ok: boolean }>('hq2_alerts_device', { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth, p_on: on })

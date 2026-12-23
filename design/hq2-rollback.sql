@@ -1,0 +1,68 @@
+-- Removes exactly the objects created by design/hq2-rpcs.sql
+select cron.unschedule(jobname) from cron.job where jobname in ('hq2-sync','hq2-sync-wide','hq2-nightly','hq2-alerts','hq2-cache');
+
+drop function if exists public._hq2_sync_wide();
+drop function if exists public.hq2_alerts_device(text,text,text,text,boolean);
+drop function if exists public.hq2_alerts_set(text,text,boolean,numeric);
+drop function if exists public.hq2_alerts_get(text,text);
+drop function if exists public.hq2_calendar(date,date,text,text[],text);
+drop function if exists public.hq2_sources(text);
+drop function if exists public.hq2_search(text,text,text);
+drop function if exists public.hq2_lists(timestamp with time zone,timestamp with time zone,text);
+drop function if exists public.hq2_wa(text,text);
+drop function if exists public.hq2_person(text,text);
+drop function if exists public.hq2_people(timestamp with time zone,timestamp with time zone,text,text,boolean,text,text,integer);
+drop function if exists public.hq2_ride(text,text);
+drop function if exists public.hq2_feed(timestamp with time zone,timestamp with time zone,text,text[],text,text,text[],text,text,integer,integer);
+drop function if exists public.hq2_route(text,text,timestamp with time zone,timestamp with time zone,text,text[],text);
+drop function if exists public.hq2_routes(timestamp with time zone,timestamp with time zone,text,text[],text);
+drop function if exists public.hq2_summary(timestamp with time zone,timestamp with time zone,text,text[],text);
+drop function if exists public.hq2_now(date,text,text[],text);
+drop function if exists public._hq2_alerts();
+drop function if exists public._hq2_alerts_device(text,text,text,boolean);
+drop function if exists public._hq2_alerts_set(text,boolean,numeric);
+drop function if exists public._hq2_alerts_get(text);
+drop function if exists public._hq2_calendar(date,date,text[],text);
+drop function if exists public._hq2_sources();
+drop function if exists public._hq2_search(text,text);
+drop function if exists public._hq2_lists(timestamp with time zone,timestamp with time zone);
+drop function if exists public._hq2_wa(text);
+drop function if exists public._hq2_person(text);
+drop function if exists public._hq2_people(timestamp with time zone,timestamp with time zone,text,boolean,text,text,integer);
+drop function if exists public._hq2_ride(text);
+drop function if exists public._hq2_feed(timestamp with time zone,timestamp with time zone,text[],text,text,text[],text,text,integer,integer);
+drop function if exists public._hq2_route(text,text,timestamp with time zone,timestamp with time zone,text[],text);
+drop function if exists public._hq2_cache_refresh();
+drop function if exists public._hq2_routes(timestamp with time zone,timestamp with time zone,text[],text);
+drop function if exists public._hq2_summary(timestamp with time zone,timestamp with time zone,text[],text);
+drop function if exists public._hq2_cached(text,timestamp with time zone,timestamp with time zone,text[],text);
+drop function if exists public._hq2_routes_calc(timestamp with time zone,timestamp with time zone,text[],text);
+drop function if exists public._hq2_summary_calc(timestamp with time zone,timestamp with time zone,text[],text);
+drop function if exists public._hq2_now(date,text[],text);
+drop function if exists public._hq2_src();
+drop function if exists public._hq2_cityxy();
+drop function if exists public._hq2_prev(timestamp with time zone,timestamp with time zone);
+drop function if exists public._hq2_rd1(text,text,timestamp with time zone,timestamp with time zone,text[],text);
+drop function if exists public._hq2_rd(timestamp with time zone,timestamp with time zone,text[],text);
+drop function if exists public._hq2_nightly();
+drop function if exists public._hq2_sync();
+drop function if exists public._hq2_outside_refresh();
+drop function if exists public._hq2_upsert(timestamp with time zone,timestamp with time zone);
+drop function if exists public._hq2_rows(timestamp with time zone,timestamp with time zone);
+drop function if exists public._hq2_urlenc(text);
+drop function if exists public._hq2_segkm(double precision,double precision,double precision,double precision,double precision,double precision);
+drop function if exists public._hq2_like(text);
+drop function if exists public._hq2_role(character);
+drop function if exists public._hq2_pl(text[]);
+drop function if exists public._hq2_midnight(date);
+drop function if exists public._hq2_city(text);
+drop function if exists public._hq2_mask(text);
+
+drop table if exists public.hq_facts;
+drop table if exists public.hq_outside_groups;
+drop table if exists public.hq_alert_settings;
+
+delete from public.stats_cache where key in ('hq2_summary_ca','hq2_summary_all','hq2_routes_ca','hq2_routes_all');
+-- rows the alerts RPCs may have added
+delete from public.notify_subscriptions where wa_id = 'hq';
+delete from public.notify_log where wa_id = 'hq';

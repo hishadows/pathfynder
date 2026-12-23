@@ -1,87 +1,171 @@
-import { useEffect, useState } from 'react'
-import Gate from './components/Gate'
-import Header from './components/Header'
-import DateBar, { PRESETS } from './components/DateBar'
-import { BottomTabs, TopTabs, TABS, type TabKey } from './components/TabNav'
-import Overview from './pages/Overview'
-import Demand from './pages/Demand'
-import Supply from './pages/Supply'
-import Activity from './pages/Activity'
-import Timeline from './pages/Timeline'
-import { useHqData } from './lib/useHqData'
-import type { Range } from './lib/range'
-import { normalizePlatforms, readPlatformsFromUrl, writePlatformsToUrl, type Platform } from './lib/platforms'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { SECTIONS, Sidebar, TabBar } from './components/Shell'
+import { SkeletonCard } from './components/ui'
+import Sheet from './components/Sheet'
+import DateSheet from './components/DateSheet'
+import FiltersSheet from './components/FiltersSheet'
+import GetDriversSheet from './components/GetDrivers'
+import RideDetail from './components/RideDetail'
+import { SearchDialog, SearchPage } from './components/SearchPanel'
+import Icon from './components/Icon'
+import Login from './pages/Login'
+import Now from './pages/Now'
+import Routes from './pages/Routes'
+import RoutePage from './pages/RoutePage'
+import Rides from './pages/Rides'
+import PersonPage from './pages/PersonPage'
+import { getPass } from './lib/api'
+import { clearData } from './lib/useData'
+import { StoreProvider, useStore } from './lib/store'
+import { back, go, href, useRoute, type Route, type Screen } from './lib/route'
+import { useDesktop, useOnline } from './lib/hooks'
+import { lateCount, useNeeds, useSources } from './lib/needs'
+import { fmtTime } from './lib/time'
 
-function readTab(): TabKey {
-  const h = location.hash.replace('#', '')
-  return (TABS.find((t) => t.key === h)?.key ?? 'overview') as TabKey
+// Less used screens load when first opened.
+const People = lazy(() => import('./pages/People'))
+const Trends = lazy(() => import('./pages/Trends'))
+const Sources = lazy(() => import('./pages/Sources'))
+const Settings = lazy(() => import('./pages/Settings'))
+
+const AWAY_MS = 30 * 60000
+
+const sectionOf: Record<Screen, Screen> = {
+  now: 'now', routes: 'routes', route: 'routes', rides: 'rides', ride: 'rides', people: 'people', person: 'people',
+  trends: 'trends', sources: 'sources', settings: 'settings', search: 'now',
+}
+
+/** The screen underneath a sheet or dialog: the last real page that was shown. */
+function useBase(route: Route, desktop: boolean): Route {
+  const over = route.screen === 'search' || (route.screen === 'ride' && !desktop)
+  const last = useRef<Route>({ screen: route.screen === 'ride' ? 'rides' : 'now', args: [] })
+  if (!over) last.current = route
+  return over ? last.current : route
+}
+
+function Page({ route, desktop, onLock }: { route: Route; desktop: boolean; onLock: () => void }) {
+  switch (route.screen) {
+    case 'routes': return <Routes route={route} />
+    case 'route':
+      if (route.args.length !== 2) return <Routes route={route} />
+      return desktop ? <Routes route={route} /> : <RoutePage key={route.args.join('>')} a={route.args[0]} b={route.args[1]} />
+    case 'rides': case 'ride': return <Rides route={route} />
+    case 'people': return <People route={route} />
+    case 'person':
+      if (!route.args[0]) return <People route={route} />
+      return desktop ? <People route={route} /> : <PersonPage key={route.args[0]} refId={route.args[0]} />
+    case 'trends': return <Trends />
+    case 'sources': return <Sources />
+    case 'settings': return <Settings onLock={onLock} />
+    default: return <Now />
+  }
+}
+
+function useShortcuts(enabled: boolean) {
+  const { setOverlay, setTheme } = useStore()
+  useEffect(() => {
+    if (!enabled) return
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || document.querySelector('[role="dialog"]')) return
+      if (e.key === '/') { e.preventDefault(); go('#search') }
+      else if (/^[1-5]$/.test(e.key)) go(href(SECTIONS[Number(e.key) - 1]))
+      else if (e.key === 'd' || e.key === 'D') { e.preventDefault(); setOverlay({ kind: 'date', scope: 'main' }) }
+      else if (e.key === 't' || e.key === 'T') setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark')
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [enabled, setOverlay, setTheme])
+}
+
+function OfflineBar() {
+  const online = useOnline()
+  const [since, setSince] = useState<number>()
+  useEffect(() => { setSince(online ? undefined : Date.now()) }, [online])
+  if (online) return null
+  return (
+    <div className="offline" role="status">
+      <Icon name="offline" size={18} />No internet.{since ? ` Showing ${fmtTime(since)}.` : ''}
+    </div>
+  )
+}
+
+function DesktopSidebar({ active }: { active: Screen }) {
+  const needs = useNeeds()
+  const sources = useSources()
+  return <Sidebar active={active} needs={needs.list.length} late={lateCount(sources.data)} />
+}
+
+function Shell({ onLock }: { onLock: () => void }) {
+  const route = useRoute()
+  const desktop = useDesktop()
+  const base = useBase(route, desktop)
+  const { overlay, setOverlay, drivers, setDrivers } = useStore()
+  useShortcuts(true)
+
+  // A new page starts at the top, and sheets never follow you to another page.
+  const pageKey = desktop ? sectionOf[base.screen] : `${base.screen}/${base.args.join('/')}`
+  useEffect(() => { window.scrollTo(0, 0) }, [pageKey])
+  useEffect(() => { setOverlay(null); setDrivers(null) }, [route.screen, route.args[0], route.args[1]])
+
+  const closeSearch = () => back(href(base.screen, ...base.args))
+  const fullSearch = route.screen === 'search' && !desktop
+
+  return (
+    <div className={desktop ? 'app desktop' : 'app'}>
+      {desktop && <DesktopSidebar active={sectionOf[base.screen]} />}
+      <div className="content">
+        <OfflineBar />
+        {fullSearch ? <SearchPage /> : (
+          <Suspense fallback={<main aria-busy="true"><SkeletonCard /></main>}>
+            <Page route={base} desktop={desktop} onLock={onLock} />
+          </Suspense>
+        )}
+      </div>
+      {!desktop && !fullSearch && <TabBar active={base.screen === 'sources' || base.screen === 'settings' ? 'now' : sectionOf[base.screen]} />}
+      {!desktop && route.screen === 'ride' && route.args[0] && (
+        <Sheet title="Ride" onClose={() => back('#rides')}><RideDetail key={route.args[0]} refId={route.args[0]} /></Sheet>
+      )}
+      {desktop && route.screen === 'search' && <SearchDialog onClose={closeSearch} />}
+      {overlay?.kind === 'date' && <DateSheet overlay={overlay} showCompare={overlay.scope === 'main'} />}
+      {overlay?.kind === 'filters' && <FiltersSheet overlay={overlay} />}
+      {drivers && <GetDriversSheet />}
+    </div>
+  )
 }
 
 export default function App() {
-  const [authed, setAuthed] = useState(() => {
-    try { return !!sessionStorage.getItem('hq_pass') } catch { return false }
-  })
-  const [range, setRange] = useState<Range>(PRESETS.find((p) => p.key === '30d')!.make()) // default: last 30 days
-  const [activePreset, setActivePreset] = useState('30d')
-  const [nonce, setNonce] = useState(0) // bump to force refresh
-  const [tab, setTabState] = useState<TabKey>(readTab)
-  const [platforms, setPlatformsState] = useState<Platform[]>(readPlatformsFromUrl)
+  const [authed, setAuthed] = useState(() => !!getPass())
+  const [away, setAway] = useState(false)
 
-  /** key null = All. Tap toggles; deselecting the last (or selecting all three) returns to All. */
-  const onPlatform = (key: Platform | null) => {
-    const next = key === null ? [] : normalizePlatforms(platforms.includes(key) ? platforms.filter((p) => p !== key) : [...platforms, key])
-    setPlatformsState(next)
-    writePlatformsToUrl(next)
-  }
-
-  const setTab = (t: TabKey) => { location.hash = t; setTabState(t); window.scrollTo({ top: 0 }) }
-  useEffect(() => {
-    const on = () => setTabState(readTab())
-    window.addEventListener('hashchange', on)
-    return () => window.removeEventListener('hashchange', on)
+  const lock = useCallback((wasAway = false) => {
+    clearData()
+    setAway(wasAway)
+    setAuthed(false)
   }, [])
 
-  const onPreset = (key: string) => {
-    if (key === 'custom') { setActivePreset('custom'); return }
-    const p = PRESETS.find((x) => x.key === key)
-    if (p) { setRange(p.make()); setActivePreset(key) }
-  }
-  const onCustom = (start: string, end: string) => {
-    const s = start <= end ? start : end
-    const e = start <= end ? end : start
-    setRange({ start: s, end: e, label: s === e ? s : `${s} → ${e}` })
-    setActivePreset('custom')
-  }
-
   useEffect(() => {
-    const onUnauthorized = () => setAuthed(false)
-    window.addEventListener('hq-unauthorized', onUnauthorized)
-    return () => window.removeEventListener('hq-unauthorized', onUnauthorized)
-  }, [])
+    const unauthorized = () => lock()
+    let hiddenAt = 0
+    const visibility = () => {
+      if (document.visibilityState === 'hidden') hiddenAt = Date.now()
+      else if (hiddenAt && Date.now() - hiddenAt > AWAY_MS && getPass()) {
+        try { sessionStorage.removeItem('hq_pass') } catch { /* ignore */ }
+        lock(true)
+      }
+    }
+    window.addEventListener('hq-unauthorized', unauthorized)
+    document.addEventListener('visibilitychange', visibility)
+    return () => {
+      window.removeEventListener('hq-unauthorized', unauthorized)
+      document.removeEventListener('visibilitychange', visibility)
+    }
+  }, [lock])
 
-  const isAll = activePreset === 'all'
-  const d = useHqData(range, isAll, authed, nonce, platforms)
-
-  if (!authed) return <Gate onPass={() => setAuthed(true)} />
-
-  const refreshing = [d.ins, d.insPrev, d.dash].some((s) => s.loading)
-
+  if (!authed) return <Login away={away} onPass={() => setAuthed(true)} />
   return (
-    <div className="min-h-screen flex flex-col">
-      <Header onRefresh={() => setNonce((n) => n + 1)} refreshing={refreshing} />
-      <DateBar range={range} activePreset={activePreset} onPreset={onPreset} onCustom={onCustom} platforms={platforms} onPlatform={onPlatform} platformsOnly={tab === 'timeline'} />
-      <main className="px-4 md:px-6 pt-4 pb-28 md:pb-10 flex flex-col gap-4 max-w-[1400px] w-full mx-auto">
-        <TopTabs tab={tab} onTab={setTab} />
-        {tab === 'overview' && <Overview d={d} />}
-        {tab === 'demand' && <Demand d={d} />}
-        {tab === 'supply' && <Supply d={d} />}
-        {tab === 'activity' && <Activity d={d} range={range} nonce={nonce} />}
-        {tab === 'timeline' && <Timeline platforms={platforms} nonce={nonce} />}
-        <footer className="text-center text-[11px] text-txt-muted pt-4">
-          Pathy HQ · times shown in America/Toronto · data stored UTC
-        </footer>
-      </main>
-      <BottomTabs tab={tab} onTab={setTab} />
-    </div>
+    <StoreProvider>
+      <Shell onLock={() => lock()} />
+    </StoreProvider>
   )
 }
