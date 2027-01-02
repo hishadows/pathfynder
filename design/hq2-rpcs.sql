@@ -1526,8 +1526,8 @@ select public._hq2_upsert('2026-11-01 00:00-04', 'infinity');
 analyze public.hq_facts;
 select public._hq2_cache_refresh();
 
-select cron.schedule('hq2-sync', '30 seconds', $$set statement_timeout='25s'; select public._hq2_sync();$$);
-select cron.schedule('hq2-sync-wide', '7,22,37,52 * * * *', $$set statement_timeout='60s'; select public._hq2_sync_wide();$$);
+select cron.schedule('hq2-sync', '*/2 * * * *', $$set statement_timeout='25s'; select public._hq2_sync();$$);
+select cron.schedule('hq2-sync-wide', '22 * * * *', $$set statement_timeout='60s'; select public._hq2_sync_wide();$$);
 select cron.schedule('hq2-nightly', '20 8 * * *', $$set statement_timeout='300s'; select public._hq2_nightly();$$);
-select cron.schedule('hq2-alerts', '*/5 * * * *', $$set statement_timeout='60s'; select public._hq2_alerts();$$);
+select cron.schedule('hq2-alerts', '*/10 * * * *', $$set statement_timeout='60s'; select public._hq2_alerts();$$);
 select cron.schedule('hq2-cache', '5,25,45 * * * *', $$set statement_timeout='120s'; select public._hq2_cache_refresh();$$);
